@@ -13,7 +13,8 @@ if ! command -v npx >/dev/null 2>&1; then
   export PATH
 fi
 
-git diff --quiet HEAD -- src tests 2>/dev/null && exit 0
+# Nothing changed (tracked or new files) since the last commit: nothing to check.
+[ -z "$(git status --porcelain -- src tests 2>/dev/null)" ] && exit 0
 
 if output=$(npx tsc --noEmit 2>&1 && npx vitest run 2>&1); then
   exit 0
