@@ -3,8 +3,8 @@
   "event": "Stop",
   "matcher": "promise-exe|Promise.exe|PROMISE.EXE",
   "matcher_mode": "contains",
-  "command": "/bin/sh /Users/a01/cc01/promise-exe/.kiro/hooks/stop-quality-gate.sh",
+  "command": "/bin/sh <absolute path of your clone>/.kiro/hooks/stop-quality-gate.sh",
   "timeout": 120,
   "enabled": true,
-  "note": "Kiro Crew stores hooks in ~/.kiro/crew/hooks.json and creates them on its Hooks page. This file records the exact fields used, so the hook can be recreated."
+  "note": "Kiro Crew stores hooks in ~/.kiro/crew/hooks.json and creates them on its Hooks page. This file records the fields used, so the hook can be recreated; put your clone's absolute path in the command."
 }
