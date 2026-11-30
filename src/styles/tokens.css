@@ -1,0 +1,85 @@
+/* Theme tokens. Dread bands swap tokens through data-dread on <html> (R4.5). */
+:root {
+  color-scheme: dark;
+  --bg: #070a12;
+  --bg-2: #0c1222;
+  --panel: #10182a;
+  --panel-2: #152035;
+  --panel-3: #1b2842;
+  --line: #24314d;
+  --text: #dbe3f1;
+  --muted: #8b98b3;
+  --faint: #5d6a85;
+  --accent: #5b8cff;
+  --accent-soft: rgba(91, 140, 255, 0.16);
+  --danger: #ff3b4a;
+  --good: #3ddc97;
+  --warn: #ffb547;
+  --violet: #b78cff;
+  --clip: #ffd36b;
+  --clip-soft: rgba(255, 211, 107, 0.12);
+  --ghost: #9fe6ff;
+  --boss-glow: #ff3b4a;
+  --font-ui: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  --radius: 10px;
+  --vignette: 0.45;
+  --noise: 0.035;
+  --scan: 0.025;
+  --flicker: none;
+  --jitter: none;
+  --aberration: 0px;
+}
+
+:root[data-dread='uneasy'] {
+  --accent: #7b8bff;
+  --vignette: 0.58;
+  --noise: 0.055;
+  --scan: 0.04;
+  --flicker: flicker 9s infinite;
+  --aberration: 0.5px;
+}
+
+:root[data-dread='dread'] {
+  --bg: #0b0709;
+  --bg-2: #120b10;
+  --panel: #170f15;
+  --panel-2: #1f141b;
+  --panel-3: #2a1823;
+  --line: #3c2232;
+  --accent: #ff5a6a;
+  --accent-soft: rgba(255, 90, 106, 0.16);
+  --vignette: 0.7;
+  --noise: 0.085;
+  --scan: 0.06;
+  --flicker: flicker 5s infinite;
+  --jitter: jitter 7s infinite;
+  --aberration: 1px;
+}
+
+:root[data-dread='panic'] {
+  --bg: #060203;
+  --bg-2: #0e0406;
+  --panel: #1a090d;
+  --panel-2: #240d13;
+  --panel-3: #33121b;
+  --line: #521827;
+  --text: #f3d7dc;
+  --muted: #b98a93;
+  --faint: #8a5d66;
+  --accent: #ff2d3f;
+  --accent-soft: rgba(255, 45, 63, 0.18);
+  --vignette: 0.85;
+  --noise: 0.13;
+  --scan: 0.09;
+  --flicker: flicker 2.4s infinite;
+  --jitter: jitter 3.5s infinite;
+  --aberration: 1.6px;
+}
+
+/* R1.3: no flicker, shake or flashes. */
+:root[data-effects='reduced'] {
+  --flicker: none;
+  --jitter: none;
+  --aberration: 0px;
+}

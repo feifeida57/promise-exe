@@ -1,10 +1,7 @@
 import { render } from 'preact';
-
-function Boot() {
-  return <p>PROMISE.EXE is booting…</p>;
-}
+import { App } from './ui/App';
+import './styles/tokens.css';
+import './styles/app.css';
 
 const root = document.getElementById('app');
-if (root) {
-  render(<Boot />, root);
-}
+if (root) render(<App />, root);

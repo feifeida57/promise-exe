@@ -5,3 +5,5 @@ coverage/
 npm-debug.log*
 .vite/
 evidence/tmp/
+# Raw 1440x900 captures; compressed picks go to docs/media/.
+docs/screenshots/
