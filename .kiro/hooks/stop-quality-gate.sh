@@ -4,6 +4,8 @@
 # test suite. If either fails, print {"decision":"block","reason":...} so Kiro Crew keeps the agent
 # working instead of letting it stop on red tests.
 cd "$(dirname "$0")/../.." || exit 0
+# Plain text for the agent: no ANSI colour codes in the reason.
+export NO_COLOR=1 FORCE_COLOR=0
 
 # Hooks get a minimal PATH; find node if it is not on it.
 if ! command -v npx >/dev/null 2>&1; then
