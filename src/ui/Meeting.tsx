@@ -2,12 +2,14 @@ import { story } from '../content/story';
 import { canChoose, cards, clockText, leverage } from '../engine/select';
 import type { Action, FinalChoice, GameEvent, GameState, StepResult } from '../engine/types';
 import { BossFace, type Mood } from './BossFace';
-import { cls, DreadMeter, StampMark } from './kit';
+import { cls, DreadMeter, SoundToggle, StampMark } from './kit';
 
 interface Props {
   state: GameState;
   lastEvents: readonly GameEvent[];
   dispatch: (action: Action) => StepResult;
+  sound: boolean;
+  onToggleSound: () => void;
 }
 
 interface Reaction {
@@ -39,7 +41,7 @@ const CHOICES: readonly { choice: FinalChoice; label: string; need: string }[] =
   { choice: 'finePrint', label: 'Read the fine print aloud', need: 'Needs 4 countered lines and both agreement cards' },
 ];
 
-export function Meeting({ state, lastEvents, dispatch }: Props) {
+export function Meeting({ state, lastEvents, dispatch, sound, onToggleSound }: Props) {
   const line = story.meeting[state.line];
   const owned = cards(story, state);
   const reaction = reactionFrom(lastEvents, state);
@@ -64,7 +66,10 @@ export function Meeting({ state, lastEvents, dispatch }: Props) {
               <i key={l.id} class={cls('pip', { on: state.countered.includes(l.id) })} />
             ))}
           </span>
-          <DreadMeter dread={state.dread} />
+          <div class="talk-tools">
+            <DreadMeter dread={state.dread} />
+            <SoundToggle on={sound} onToggle={onToggleSound} />
+          </div>
         </div>
 
         {reaction && <p class={`reaction reaction--${reaction.kind}`}>“{reaction.text}”</p>}

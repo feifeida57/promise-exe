@@ -7,6 +7,7 @@ interface Props {
   settings: Settings;
   onStart: () => void;
   onSettings: (settings: Settings) => void;
+  onYourLedger: () => void;
 }
 
 const HOW_TO_PLAY: readonly string[] = [
@@ -18,7 +19,7 @@ const HOW_TO_PLAY: readonly string[] = [
   'In the meeting, counter his lines with your stamped cards. Then decide what to do with the pen.',
 ];
 
-export function Title({ memory, settings, onStart, onSettings }: Props) {
+export function Title({ memory, settings, onStart, onSettings, onYourLedger }: Props) {
   const [help, setHelp] = useState(false);
   return (
     <div class="title-screen">
@@ -35,6 +36,11 @@ export function Title({ memory, settings, onStart, onSettings }: Props) {
           <button type="button" class="btn ghost" aria-expanded={help} onClick={() => setHelp(!help)}>
             How to play
           </button>
+          {memory.found.length > 0 && (
+            <button type="button" class="btn ghost" onClick={onYourLedger}>
+              Your Ledger
+            </button>
+          )}
         </div>
         {help && (
           <ol class="howto">

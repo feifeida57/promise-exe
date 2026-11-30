@@ -60,3 +60,26 @@ Each property is a fast-check test in `tests/engine.property.test.ts` over rando
 ## Route tests (`tests/routes.test.ts`)
 
 One scripted route per ending (FULFILLED: 0, WRITTEN DOWN, EXIT INTERVIEW, KEPT) plus the panic route, and a replay-memory check that a later night swaps an AI-copy line.
+
+## Sound (`src/audio/`)
+
+- `cues.ts` is pure. `cuesFor(story, events)` maps engine events to named cues. `ambienceFor(dread, phase)` returns hum loudness, air noise, detune wobble and the heartbeat period.
+- `synth.ts` builds every cue from oscillators and filtered noise (WebAudio). No audio files. The AudioContext is created on the first click; while sound is off the master gain is 0 and no cue plays.
+
+Properties (`tests/audio.property.test.ts`):
+
+- **A1 Ambience follows dread**: as dread rises, hum, noise and wobble never drop, and the heartbeat never slows. (R10.3)
+- **A2 Quiet ending**: once an ending shows, the ambience is silent.
+
+## Your Ledger (`src/ledger/`)
+
+- `analyze(input)` is pure. It returns clause cards, risk flags, a score, a rating and an email draft. Nothing is stored or sent. (R8)
+- Flags and weights: no date (empty "when"), vague date ("when" has no digit, month, weekday, today, tonight or tomorrow), vague condition (phrase list), soft words in "what" (phrase list), spoken only, no witness (spoken only and nobody else heard), asks you to sign (weight 2). All others weigh 1.
+- Rating: score 0 is Solid, 1 to 2 is Shaky, 3 or more is Hollow.
+
+Properties (`tests/yourLedger.property.test.ts`):
+
+- **L1 Rating bands**: the rating always matches the score bands, and the score is the sum of the flag weights.
+- **L2 Risk never helps**: making any answer riskier never lowers the score or the rating.
+- **L3 Email quotes the promise**: the draft always asks for written confirmation and contains the promise text.
+- **L4 Consistent flags**: flag ids are unique; "no date" and "vague date" never both appear; "no witness" implies "spoken only"; the same input gives the same result.

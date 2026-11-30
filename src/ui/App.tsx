@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
+import { ambienceFor, cuesFor, SILENT } from '../audio/cues';
+import { createSound } from '../audio/synth';
 import { story } from '../content/story';
 import { dreadBand } from '../engine/select';
 import { createRun, step } from '../engine/step';
@@ -10,27 +12,39 @@ import { useReducedMotion } from './kit';
 import { Meeting } from './Meeting';
 import { loadMemory, loadSettings, rememberEnding, saveMemory, saveSettings, type Memory, type Settings } from './storage';
 import { Title } from './Title';
+import { YourLedger } from './YourLedger';
 
 const TOAST_MS = 4200;
+
+type Screen = 'title' | 'run' | 'yourLedger';
 
 export function App() {
   const [settings, setSettings] = useState<Settings>(loadSettings);
   const [memory, setMemory] = useState<Memory>(loadMemory);
-  const [screen, setScreen] = useState<'title' | 'run'>('title');
+  const [screen, setScreen] = useState<Screen>('title');
+  const [ledgerBack, setLedgerBack] = useState<'title' | 'run'>('title');
   const [game, setGame] = useState<GameState>(() => createRun(memory));
   const [lastEvents, setLastEvents] = useState<readonly GameEvent[]>([]);
   const [toasts, setToasts] = useState<readonly Toast[]>([]);
+  const [sound] = useState(createSound);
   const gameRef = useRef(game);
   const nextToast = useRef(1);
   const reducedMotion = useReducedMotion();
 
   useEffect(() => {
     const root = document.documentElement;
-    root.dataset.dread = screen === 'run' ? dreadBand(game.dread) : 'calm';
+    const playing = screen === 'run';
+    root.dataset.dread = playing ? dreadBand(game.dread) : 'calm';
     root.dataset.effects = settings.reduceEffects || reducedMotion ? 'reduced' : 'full';
-    root.dataset.lights = screen === 'run' && game.minute >= 30 ? 'dim' : 'on';
-    root.dataset.phase = screen === 'run' ? game.phase : 'title';
+    root.dataset.lights = playing && game.minute >= 30 ? 'dim' : 'on';
+    root.dataset.phase = screen === 'yourLedger' ? 'ledger' : playing ? game.phase : 'title';
   }, [screen, game.dread, game.minute, game.phase, settings.reduceEffects, reducedMotion]);
+
+  useEffect(() => sound.setEnabled(settings.sound), [sound, settings.sound]);
+  useEffect(() => {
+    sound.setAmbience(screen === 'run' ? ambienceFor(game.dread, game.phase) : SILENT);
+  }, [sound, screen, game.dread, game.phase]);
+  useEffect(() => () => sound.dispose(), [sound]);
 
   const showToasts = useCallback((events: readonly GameEvent[]) => {
     const fresh: Toast[] = [];
@@ -53,6 +67,7 @@ export function App() {
       setGame(result.state);
       setLastEvents(result.events);
       showToasts(result.events);
+      for (const cue of cuesFor(story, result.events)) sound.play(cue);
       for (const event of result.events) {
         if (event.type !== 'ended') continue;
         setMemory((current) => {
@@ -63,35 +78,73 @@ export function App() {
       }
       return result;
     },
-    [showToasts],
+    [showToasts, sound],
   );
 
   const startRun = useCallback(() => {
+    // A click: the browser lets audio start now (R10.4).
+    sound.unlock();
     const run = createRun(memory);
     gameRef.current = run;
     setGame(run);
     setLastEvents([]);
     setToasts([]);
     setScreen('run');
-  }, [memory]);
+  }, [memory, sound]);
 
-  const changeSettings = useCallback((next: Settings) => {
-    setSettings(next);
-    saveSettings(next);
+  const changeSettings = useCallback(
+    (next: Settings) => {
+      if (next.sound) sound.unlock();
+      setSettings(next);
+      saveSettings(next);
+    },
+    [sound],
+  );
+
+  const toggleSound = useCallback(
+    () => changeSettings({ ...settings, sound: !settings.sound }),
+    [changeSettings, settings],
+  );
+
+  const openYourLedger = useCallback((from: 'title' | 'run') => {
+    setLedgerBack(from);
+    setToasts([]);
+    setScreen('yourLedger');
   }, []);
 
   return (
     <div class="shell">
       {screen === 'title' && (
-        <Title memory={memory} settings={settings} onStart={startRun} onSettings={changeSettings} />
+        <Title
+          memory={memory}
+          settings={settings}
+          onStart={startRun}
+          onSettings={changeSettings}
+          onYourLedger={() => openYourLedger('title')}
+        />
       )}
-      {screen === 'run' && game.phase === 'investigate' && <Desktop state={game} dispatch={dispatch} />}
+      {screen === 'run' && game.phase === 'investigate' && (
+        <Desktop state={game} dispatch={dispatch} sound={settings.sound} onToggleSound={toggleSound} />
+      )}
       {screen === 'run' && (game.phase === 'meeting' || game.phase === 'final') && (
-        <Meeting state={game} lastEvents={lastEvents} dispatch={dispatch} />
+        <Meeting
+          state={game}
+          lastEvents={lastEvents}
+          dispatch={dispatch}
+          sound={settings.sound}
+          onToggleSound={toggleSound}
+        />
       )}
       {screen === 'run' && game.phase === 'ending' && (
-        <Ending state={game} memory={memory} onAgain={startRun} onTitle={() => setScreen('title')} />
+        <Ending
+          state={game}
+          memory={memory}
+          onAgain={startRun}
+          onTitle={() => setScreen('title')}
+          onYourLedger={() => openYourLedger('run')}
+        />
       )}
+      {screen === 'yourLedger' && <YourLedger onBack={() => setScreen(ledgerBack)} />}
 
       <div class="toasts" role="status" aria-live="polite">
         {toasts.map((toast) => (

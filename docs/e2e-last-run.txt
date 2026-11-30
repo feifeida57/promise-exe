@@ -1,0 +1,29 @@
+PROMISE.EXE e2e (Ego Lite) 2026-11-30T14:28:33.334Z
+ok   R1.3 the OS reduced-motion setting turns effects off
+ok   effects are full by default
+ok   R1.1 the sound toggle switches off
+ok   R3.2 all 9 clauses stamped
+ok   R5.2 five lines countered
+ok   R6.2 all four choices open with full leverage
+ok   ending FULFILLED: 0
+ok   R8.2 R8.5 the example reads SHAKY with two flags ({"rating":"SHAKY","flags":["Spoken only","No witness"]})
+ok   R8.2 a vague spoken promise that wants a signature reads HOLLOW (HOLLOW)
+ok   R8.3 the email greets the person and asks for the document before signing
+ok   R8.4 Your Ledger input is not stored
+ok   R7.2 on night 2 the AI copy remembers the last ending
+ok   R4.5 five wrong pins reach the dread band
+ok   full effects: the desktop flickers and the window jitters
+ok   R4.5 the panic band decays text ({"band":"panic","decay":3})
+ok   panic: Crane's face flickers in
+ok   R4.4 dread 100 forces the meeting
+ok   R6.2 locked choices stay visible but disabled
+ok   ending KEPT
+ok   R8.1 the title offers Your Ledger after an ending
+ok   R1.3 reduce effects: no flicker or shake at the dread band ({"root":{"dread":"dread","effects":"reduced","lights":"on","phase":"investigate"},"desktop":"none","window":"none"})
+ok   reduce effects: ending text shows at once
+ok   ending EXIT INTERVIEW
+ok   gallery shows 3 of 4 endings
+ok   R9.1 G08 no request leaves the local server ([])
+ok   no page errors (0) 
+ok   R10.4 the audio engine starts after the first click (running: true, nodes: 12)
+E2E PASS

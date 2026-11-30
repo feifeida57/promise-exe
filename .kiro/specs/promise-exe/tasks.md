@@ -13,10 +13,10 @@ Tick a task only after its tests pass. Requirement ids in brackets.
 - [x] 9. Property tests P1-P9, story integrity tests, route tests (34 tests passing, 2026-11-30)
 - [x] 10. UI: title, desktop, document windows, ledger [R1-R4]
 - [x] 11. UI: meeting, final choice, endings, play again [R5, R6]
-- [ ] 12. Dread bands and "Reduce effects" [R1.3, R4.5] (bands verified in browser; reduced mode not yet checked)
-- [x] 13. Browser run with screenshots: FULFILLED: 0 and KEPT routes [R9] (Ego Lite, 12 screenshots, 2026-11-30)
-- [x] 14. Replay memory [R7] (engine test + browser: night #2 swapped Dana's line)
-- [ ] 15. Your Ledger [R8]
-- [ ] 16. WebAudio cues
+- [x] 12. Dread bands and "Reduce effects" [R1.3, R4.5] (browser: OS setting and toggle both stop flicker and shake)
+- [x] 13. Browser run with screenshots [R9] (`npm run e2e`: Ego Lite plays 3 nights, 27 checks, report in `docs/e2e-last-run.txt`)
+- [x] 14. Replay memory [R7] (engine test + browser: night #2 swaps Dana's line)
+- [x] 15. Your Ledger [R8] (properties L1-L4 + 6 examples; browser: SHAKY example, HOLLOW case, input not stored)
+- [x] 16. WebAudio cues [R10] (properties A1-A2 + cue map; browser: audio engine runs after the first click. Still to do: a human listens)
 - [ ] 17. Independent playtest by a fresh Kiro subagent; fix findings
 - [ ] 18. README, Kiro usage write-up, `ASSETS.md`, video, Devpost text

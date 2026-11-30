@@ -51,6 +51,26 @@ export function DreadMeter({ dread }: { dread: number }) {
   );
 }
 
+/** R1.5: mute or unmute at any time during a run. */
+export function SoundToggle({ on, onToggle }: { on: boolean; onToggle: () => void }) {
+  return (
+    <button
+      type="button"
+      class="btn ghost sound-toggle"
+      aria-pressed={on}
+      title={on ? 'Mute sound' : 'Turn sound on'}
+      onClick={onToggle}
+    >
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          d={on ? 'M4 9h4l5-4v14l-5-4H4z M16 9c1.5 1.5 1.5 4.5 0 6 M18.5 6.5c3 3 3 8 0 11' : 'M4 9h4l5-4v14l-5-4H4z M16 9l5 6 M21 9l-5 6'}
+        />
+      </svg>
+      <span class="sr-only">Sound</span>
+    </button>
+  );
+}
+
 export type ViewId = AppId | 'ledger';
 
 const ICON_PATHS: Readonly<Record<ViewId, string>> = {

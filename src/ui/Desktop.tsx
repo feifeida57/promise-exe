@@ -5,7 +5,7 @@ import { clauseCount, clockText, dreadBand } from '../engine/select';
 import type { Action, AppId, GameState, StepResult } from '../engine/types';
 import { BossFace } from './BossFace';
 import { DocView, LockedView } from './DocView';
-import { cls, DreadMeter, Icon, type ViewId } from './kit';
+import { cls, DreadMeter, Icon, SoundToggle, type ViewId } from './kit';
 import { Ledger } from './Ledger';
 
 const VIEWS: readonly { id: ViewId; label: string }[] = [
@@ -26,9 +26,11 @@ const EMPTY_HINT: Readonly<Record<AppId, string>> = {
 interface Props {
   state: GameState;
   dispatch: (action: Action) => StepResult;
+  sound: boolean;
+  onToggleSound: () => void;
 }
 
-export function Desktop({ state, dispatch }: Props) {
+export function Desktop({ state, dispatch, sound, onToggleSound }: Props) {
   const [view, setView] = useState<ViewId>('mail');
   const [selected, setSelected] = useState<Partial<Record<AppId, string>>>({});
   const [armed, setArmed] = useState(false);
@@ -68,6 +70,7 @@ export function Desktop({ state, dispatch }: Props) {
         </div>
         <DreadMeter dread={state.dread} />
         <div class="topbar-actions">
+          <SoundToggle on={sound} onToggle={onToggleSound} />
           <button
             type="button"
             class="btn ghost"

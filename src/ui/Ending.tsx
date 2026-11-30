@@ -9,9 +9,10 @@ interface Props {
   memory: Memory;
   onAgain: () => void;
   onTitle: () => void;
+  onYourLedger: () => void;
 }
 
-export function Ending({ state, memory, onAgain, onTitle }: Props) {
+export function Ending({ state, memory, onAgain, onTitle, onYourLedger }: Props) {
   const ending = story.endings.find((e) => e.id === state.ending);
   if (!ending) return null;
   const lines = state.panicked && ending.panicLine ? [ending.panicLine, ...ending.lines.slice(1)] : ending.lines;
@@ -59,6 +60,9 @@ export function Ending({ state, memory, onAgain, onTitle }: Props) {
       <div class="ending-actions">
         <button type="button" class="btn primary big" onClick={onAgain}>
           Begin night #{memory.night}
+        </button>
+        <button type="button" class="btn ghost" onClick={onYourLedger}>
+          Your Ledger: check a real promise
         </button>
         <button type="button" class="btn ghost" onClick={onTitle}>
           Title screen

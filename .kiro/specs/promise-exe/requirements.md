@@ -23,6 +23,7 @@ As a player, I want a clear title screen, so that I can start, learn the rules a
 2. WHEN the player begins a shift THE SYSTEM SHALL start a run at 11:00 PM with dread 0 and show the desktop.
 3. WHILE "Reduce effects" is on, or the OS requests reduced motion, THE SYSTEM SHALL not flicker, shake or flash.
 4. THE SYSTEM SHALL keep settings in local storage only.
+5. THE SYSTEM SHALL let the player mute or unmute sound at any time during a run.
 
 ## R2 Documents and evidence
 
@@ -80,6 +81,14 @@ As a player, I want to split each promise into clauses and prove or break each c
 2. THE SYSTEM SHALL show the promise as clause cards, risk flags (no date, vague condition, verbal only, no witness, asks you to sign) and a rating of Solid, Shaky or Hollow.
 3. THE SYSTEM SHALL draft a follow-up email that asks for written confirmation, with a copy button.
 4. THE SYSTEM SHALL neither store nor send this input.
+5. THE SYSTEM SHALL offer an example that fills the form with a promise from the game.
+
+## R10 Sound (P1)
+
+1. THE SYSTEM SHALL synthesize every sound in the browser and ship no audio files.
+2. WHEN a game event happens THE SYSTEM SHALL play its cue: open, clip, unlock, stamp, wrong pin, story messages, meeting, counter, wrong card, silence, final offer and each ending.
+3. WHILE a run is in progress THE SYSTEM SHALL play an office ambience that grows louder and more out of tune as dread rises, with a heartbeat from the dread band up.
+4. THE SYSTEM SHALL start audio only after a click (browser autoplay rules) and stay silent while sound is off.
 
 ## R9 Quality bar
 

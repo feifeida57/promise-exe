@@ -1269,3 +1269,179 @@ button:disabled {
   color: var(--muted);
   font-size: 14px;
 }
+
+/* --------------------------------------------------------- sound toggle */
+.sound-toggle {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 10px;
+}
+.sound-toggle .icon {
+  width: 20px;
+  height: 20px;
+}
+.sound-toggle[aria-pressed='false'] {
+  color: var(--faint);
+}
+.talk-tools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.ending-actions {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+/* ---------------------------------------------------------- your ledger */
+.your-ledger {
+  min-height: 100%;
+  padding: 34px 28px 56px;
+  background: radial-gradient(ellipse at 50% 0%, var(--accent-soft), transparent 55%), var(--bg);
+}
+.yl-head {
+  max-width: 1180px;
+  margin: 0 auto 22px;
+}
+.yl-head h1 {
+  margin: 10px 0 6px;
+  font: 800 clamp(30px, 4vw, 44px) / 1.1 var(--font-mono);
+}
+.yl-sub {
+  margin: 0 0 16px;
+  color: var(--muted);
+  font-size: 16px;
+}
+.yl-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.yl-grid {
+  max-width: 1180px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 22px;
+  align-items: start;
+}
+.yl-form,
+.yl-result {
+  display: grid;
+  gap: 14px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+}
+.field {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.field > label,
+.field > legend {
+  padding: 0;
+  font: 12px var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.field input[type='text'],
+.field textarea,
+.email textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg-2);
+  resize: vertical;
+}
+.radio-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-top: 4px;
+}
+.yl-verdict {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.rating {
+  display: inline-block;
+  padding: 4px 14px;
+  border: 3px solid currentColor;
+  border-radius: 6px;
+  font: 800 22px/1.2 var(--font-mono);
+  letter-spacing: 0.14em;
+  transform: rotate(-3deg);
+}
+.rating--solid { color: var(--good); }
+.rating--shaky { color: var(--warn); }
+.rating--hollow { color: var(--danger); }
+.yl-cards,
+.yl-flags {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+}
+.yl-card {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--panel-2);
+}
+.yl-card.risky {
+  border-color: color-mix(in srgb, var(--danger) 45%, var(--line));
+}
+.yl-card-text {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.yl-mark {
+  font: 800 11px var(--font-mono);
+  letter-spacing: 0.12em;
+  color: var(--good);
+}
+.yl-mark.risky {
+  color: var(--danger);
+}
+.yl-flags li {
+  display: grid;
+  gap: 2px;
+  padding: 9px 12px;
+  border-left: 3px solid var(--danger);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--danger) 8%, var(--panel));
+}
+.yl-flags span {
+  color: var(--muted);
+  font-size: 14px;
+}
+.email-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.email-head h2 {
+  margin: 0;
+  font-size: 15px;
+}
+.email textarea {
+  font: 13px/1.5 var(--font-mono);
+}
+@media (max-width: 900px) {
+  .yl-grid {
+    grid-template-columns: 1fr;
+  }
+}
