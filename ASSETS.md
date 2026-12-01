@@ -5,7 +5,7 @@ PROMISE.EXE ships no image, audio, font or video files.
 | Asset | Source | License |
 |---|---|---|
 | Story, characters, all game text | Written for this project during the Kiroween 2026 submission period | MIT (this repository) |
-| Ellis Crane portrait, icons, stamps | Drawn in code (SVG and CSS) in `src/ui/` and `src/styles/` | MIT (this repository) |
+| Room 13B scene, Ellis Crane's silhouette, icons, stamps | Drawn in code (SVG and CSS) in `src/ui/` and `src/styles/` | MIT (this repository) |
 | Sound | Synthesized at runtime with WebAudio in `src/audio/synth.ts` | MIT (this repository) |
 | Noise texture | SVG `feTurbulence` filter inlined in `src/styles/app.css` | MIT (this repository) |
 | Fonts | The player's own system UI and monospace fonts; none are bundled | n/a |

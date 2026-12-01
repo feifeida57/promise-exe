@@ -1,7 +1,7 @@
 import { story } from '../content/story';
 import { canChoose, cards, clockText, leverage } from '../engine/select';
 import type { Action, FinalChoice, GameEvent, GameState, StepResult } from '../engine/types';
-import { BossFace, type Mood } from './BossFace';
+import { RoomScene, type Mood } from './Crane';
 import { cls, DreadMeter, SoundToggle, StampMark } from './kit';
 
 interface Props {
@@ -52,10 +52,7 @@ export function Meeting({ state, lastEvents, dispatch, sound, onToggleSound }: P
     <div class="meeting">
       <section class="room" aria-label="Room 13B">
         <p class="room-sign">ROOM 13B · {clockText(60)}</p>
-        <div class="boss-wrap">
-          <BossFace mood={mood} glitch={reaction?.kind === 'counter'} />
-        </div>
-        <p class="nameplate">ELLIS CRANE · Director, Platform</p>
+        <RoomScene mood={mood} beat={`${state.line}:${state.wrongCards}`} paper={state.phase === 'final'} />
       </section>
 
       <section class="talk">

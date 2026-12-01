@@ -139,6 +139,16 @@ try {
   await shot('05-ledger-stamped');
 
   await goToRoom();
+  check(
+    await page.evaluate(
+      () => document.querySelector('.scene .scene-crane path') !== null && document.querySelector('.scene-paper') === null,
+    ),
+    'meeting: Crane is a silhouette against the blinds, no agreement on the desk yet',
+  );
+  check(
+    (await page.evaluate(() => document.querySelectorAll('.toast').length)) === 0,
+    'meeting: notices from the Ledger are cleared when you walk in early',
+  );
   await shot('06-meeting');
   for (const [i, card] of [
     'Atlas shipped Sept 27, three days early.',
@@ -152,6 +162,7 @@ try {
   }
   await page.waitForSelector('css=.final');
   check((await page.evaluate(() => document.querySelectorAll('.pip.on').length)) === 5, 'R5.2 five lines countered');
+  check(await page.evaluate(() => document.querySelector('.scene-paper') !== null), 'final offer: the agreement lies on his desk');
   check(
     await page.evaluate(() => [...document.querySelectorAll('.choice')].every((b) => !b.disabled)),
     'R6.2 all four choices open with full leverage',
@@ -213,6 +224,12 @@ try {
     (await animationOf('.desktop')) === 'flicker' && (await animationOf('.window')) === 'jitter',
     'full effects: the desktop flickers and the window jitters',
   );
+  check(
+    await page.evaluate(
+      () => document.querySelector('.reflection-glare') !== null && document.querySelector('.reflection-figure') === null,
+    ),
+    'dread: the blinds reflect in the screen, nobody in the reflection yet',
+  );
   await shot('11-band-dread');
   await wrongPins(["Dana's old role", 'Next year']);
   await openApp('Files');
@@ -225,11 +242,19 @@ try {
     decay: document.querySelectorAll('.decay').length,
   }));
   check(panic.band === 'panic' && panic.decay > 0, `R4.5 the panic band decays text (${JSON.stringify(panic)})`);
-  check((await animationOf('.panic-face')) === 'face-flicker', "panic: Crane's face flickers in");
+  check(
+    (await page.evaluate(() => document.querySelector('.reflection--panic mask .reflection-figure path') !== null)) &&
+      (await animationOf('.reflection--panic .reflection-glare')) === 'reflect-surge',
+    'panic: someone stands in the reflection, and it surges now and then',
+  );
   await shot('12-band-panic');
   await wrongPins(['just paperwork']);
   await page.waitForSelector('css=.meeting');
   check((await bodyText()).includes("You don't remember walking here"), 'R4.4 dread 100 forces the meeting');
+  check(
+    await page.evaluate(() => new DOMMatrix(getComputedStyle(document.querySelector('.crane-pose')).transform).a > 1.05),
+    'panic: in the meeting he sits closer',
+  );
   await shot('13-meeting-panic');
   await staySilent(5);
   const locked = await page.evaluate(() => [...document.querySelectorAll('.choice')].filter((b) => b.disabled).length);

@@ -3,7 +3,7 @@ import { story } from '../content/story';
 import { RULES } from '../engine/rules';
 import { clauseCount, clockText, dreadBand } from '../engine/select';
 import type { Action, AppId, GameState, StepResult } from '../engine/types';
-import { BossFace } from './BossFace';
+import { Reflection } from './Crane';
 import { DocView, LockedView } from './DocView';
 import { cls, DreadMeter, Icon, SoundToggle, type ViewId } from './kit';
 import { Ledger } from './Ledger';
@@ -169,11 +169,7 @@ export function Desktop({ state, dispatch, sound, onToggleSound }: Props) {
         )}
       </main>
 
-      {band === 'panic' && (
-        <div class="panic-face" aria-hidden="true">
-          <BossFace mood="smug" label="" />
-        </div>
-      )}
+      <Reflection band={band} />
     </div>
   );
 }

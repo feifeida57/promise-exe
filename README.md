@@ -14,7 +14,7 @@ A workplace horror puzzle for **Kiroween 2026** (Costume Contest). It is 11:00 P
 4. **Counter** him at midnight. Answer each of his five lines with the right card, or with silence.
 5. **Choose** what to do with the agreement he slides across the table. There are four endings; one hides behind the fine print.
 
-Dread is both the horror and the rules. As it rises, the OS turns red, text decays, the window shakes, the office hum drifts out of tune, a heartbeat starts, and opening files gets slower. At 100, your hand signs for you. "Reduce effects" (or your system's reduced-motion setting) turns off flicker, shake and flashes.
+Dread is both the horror and the rules. As it rises, the OS turns red, text decays, the window shakes, the office hum drifts out of tune, a heartbeat starts, opening files gets slower, and at panic you are no longer alone in the reflection of your screen. At 100, your hand signs for you. "Reduce effects" (or your system's reduced-motion setting) turns off flicker, shake and flashes.
 
 Three former colleagues are still "online" tonight. They are not quite who they were. Play again, and they remember what you did last night.
 

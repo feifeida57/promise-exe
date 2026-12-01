@@ -734,26 +734,38 @@ button:disabled {
   background: var(--bg-2);
 }
 
-.panic-face {
+/* The screen's reflection (src/ui/Crane.tsx): the blinds from the dread band. At panic someone stands
+   in it: the reflected stripes stop at his outline. Now and then the reflection surges, as if the screen
+   dimmed, and he is plain to see for a moment. Only opacity animates, so the masked glare stays put. */
+.reflection {
   position: fixed;
-  right: 4vw;
-  bottom: -4vh;
-  width: 42vw;
-  max-width: 560px;
-  opacity: 0.14;
+  inset: 0;
+  z-index: 30;
   pointer-events: none;
-  z-index: 0;
-  animation: face-flicker 4.6s infinite;
+  color: var(--room-light);
 }
-:root[data-effects='reduced'] .panic-face {
+.reflection > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.reflection-glare {
+  opacity: 0.09;
+}
+.reflection--panic .reflection-glare {
+  opacity: 0.15;
+  animation: reflect-surge 5.5s infinite;
+}
+:root[data-effects='reduced'] .reflection--panic .reflection-glare {
   animation: none;
 }
-@keyframes face-flicker {
-  0%, 86%, 100% { opacity: 0.14; }
-  87% { opacity: 0.55; }
-  88% { opacity: 0.1; }
-  91% { opacity: 0.4; }
-  92% { opacity: 0.14; }
+@keyframes reflect-surge {
+  0%, 78%, 100% { opacity: 0.15; }
+  80% { opacity: 0.36; }
+  82% { opacity: 0.2; }
+  85% { opacity: 0.32; }
+  88% { opacity: 0.15; }
 }
 
 /* -------------------------------------------------------------- ledger */
@@ -962,8 +974,9 @@ button:disabled {
   min-height: 100%;
   display: grid;
   grid-template-columns: minmax(300px, 0.9fr) minmax(0, 1.1fr);
-  background: radial-gradient(ellipse at 28% 45%, rgba(255, 59, 74, 0.14), transparent 55%), #040306;
-  animation: var(--flicker);
+  /* Light from the window spills into the dark room. Only the light source flickers, not the text. */
+  background: radial-gradient(ellipse at 26% 42%, color-mix(in srgb, var(--room-light) 9%, transparent), transparent 58%),
+    #030305;
 }
 .room {
   display: flex;
@@ -972,65 +985,116 @@ button:disabled {
   justify-content: center;
   padding: 30px;
 }
-.room-sign,
-.nameplate {
+.room-sign {
   font: 12px var(--font-mono);
   letter-spacing: 0.2em;
   color: var(--muted);
 }
-.boss-wrap {
-  width: min(380px, 80%);
-  margin: 18px 0;
+
+/* Room 13B: Crane is a dark shape against lit blinds (src/ui/Crane.tsx). His pose carries the mood. */
+.scene {
+  --crane-y: 0%;
+  --crane-s: 1;
+  position: relative;
+  width: min(460px, 94%);
+  aspect-ratio: 400 / 460;
+  margin-top: 10px;
+  -webkit-mask-image: radial-gradient(ellipse 70% 68% at 50% 46%, #000 60%, transparent 100%);
+  mask-image: radial-gradient(ellipse 70% 68% at 50% 46%, #000 60%, transparent 100%);
 }
-.boss {
+.scene > svg,
+.scene > div {
+  position: absolute;
+  inset: 0;
   width: 100%;
+  height: 100%;
+}
+.scene-window,
+.scene-desk {
+  color: var(--room-light);
+}
+.scene-window {
+  animation: var(--flicker);
+}
+/* The desk fades out at both ends instead of stopping at a hard box edge. */
+.scene-desk {
+  -webkit-mask-image: linear-gradient(90deg, transparent 2%, #000 20%, #000 80%, transparent 98%);
+  mask-image: linear-gradient(90deg, transparent 2%, #000 20%, #000 80%, transparent 98%);
+}
+.scene > .scene-flash {
+  inset: 3.5% 6% 20%;
+  width: auto;
   height: auto;
-  overflow: visible;
+  background: var(--room-light);
+  mix-blend-mode: screen;
+  opacity: 0;
 }
-.boss-head,
-.boss-hair {
-  fill: #0d0b10;
-  stroke: #2b2430;
-  stroke-width: 1.5;
+.scene--cracked > .scene-flash {
+  animation: light-stutter 0.6s steps(2) 2;
 }
-.boss-hair {
-  fill: #050407;
+.crane-pose {
+  transform: translateY(var(--crane-y)) scale(var(--crane-s));
+  transform-origin: 50% 82%;
+  transition: transform 1.4s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-.boss-suit {
-  fill: #0b0a0e;
-  stroke: #26212b;
+/* Leverage 3+: he leans in. Panic: he is closer still. */
+.scene--tense {
+  --crane-y: 2%;
+  --crane-s: 1.045;
 }
-.boss-shirt {
-  fill: #d7d2c8;
-  opacity: 0.85;
+:root[data-dread='panic'] .scene {
+  --crane-y: 3.5%;
+  --crane-s: 1.09;
 }
-.boss-tie {
-  fill: var(--danger);
+.crane-speak {
+  position: absolute;
+  inset: 0;
+  animation: crane-speak 1.2s ease-out;
 }
-.boss-eye {
-  fill: #fff4f0;
-  filter: drop-shadow(0 0 6px var(--danger));
+.scene--cracked .crane-speak {
+  animation: crane-glitch 0.5s steps(3) 2;
 }
-.boss-mouth {
-  fill: none;
-  stroke: #f1e9e4;
-  stroke-width: 3;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  transition: d 0.4s;
+.scene-crane {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* He ends at the desk line, so nothing of him shows where the desk fades out. */
+  clip-path: inset(0 0 18% 0);
+  transform-origin: 50% 82%;
+  animation: crane-breathe 6.5s ease-in-out infinite;
+  filter: drop-shadow(0 0 2px color-mix(in srgb, var(--room-light) 35%, transparent))
+    drop-shadow(0 0 14px color-mix(in srgb, var(--room-light) 16%, transparent));
 }
-.boss.glitch {
-  animation: boss-glitch 0.6s steps(2) 2;
+/* Not flat black: the room's own light reaches his head and shoulders a little. */
+.scene-crane .body-top {
+  stop-color: color-mix(in srgb, var(--room-light) 5%, #0c0d10);
 }
-:root[data-effects='reduced'] .boss.glitch {
+.scene-crane .body-low {
+  stop-color: #040405;
+}
+:root[data-effects='reduced'] .scene > .scene-flash,
+:root[data-effects='reduced'] .crane-speak,
+:root[data-effects='reduced'] .scene-crane {
   animation: none;
 }
-@keyframes boss-glitch {
-  0% { transform: translate(0); filter: none; }
-  25% { transform: translate(-6px, 2px); filter: hue-rotate(80deg); }
-  50% { transform: translate(5px, -2px); filter: invert(0.15); }
-  75% { transform: translate(-3px, 0); }
-  100% { transform: translate(0); filter: none; }
+@keyframes crane-breathe {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-0.5%) scale(1.006); }
+}
+@keyframes crane-speak {
+  0% { transform: none; }
+  35% { transform: translateY(1%) scale(1.012); }
+  100% { transform: none; }
+}
+@keyframes crane-glitch {
+  0% { transform: none; opacity: 1; }
+  33% { transform: translateX(-2.2%) skewX(3deg); opacity: 0.75; }
+  66% { transform: translateX(1.6%) skewX(-2deg); opacity: 0.9; }
+  100% { transform: none; opacity: 1; }
+}
+@keyframes light-stutter {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 0.32; }
 }
 
 .talk {

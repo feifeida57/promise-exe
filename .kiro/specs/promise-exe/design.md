@@ -83,3 +83,14 @@ Properties (`tests/yourLedger.property.test.ts`):
 - **L2 Risk never helps**: making any answer riskier never lowers the score or the rating.
 - **L3 Email quotes the promise**: the draft always asks for written confirmation and contains the promise text.
 - **L4 Consistent flags**: flag ids are unique; "no date" and "vague date" never both appear; "no witness" implies "spoken only"; the same input gives the same result.
+
+## Art direction (`src/ui/Crane.tsx`)
+
+Changed after review on 2026-12-01: the first build drew Crane as a cartoon face (glowing eyes, painted smile, big red tie), and it read as cheap.
+
+- Crane is never drawn as a face. In Room 13B he is a backlit silhouette against floor-to-ceiling venetian blinds: a man in a suit, seated, elbows planted wide on a desk with a brass nameplate and his pen. His pose carries the mood: upright when smug, leaning in at leverage 3+, a glitch and a light stutter when countered, closer at panic. During the final offer the agreement lies on his desk.
+- The silhouette is not a flat vector shape: a soft edge, a faint top-to-bottom tone, and a slightly rough hair line. A round head on a dome of shoulders reads as the default avatar icon, so avoid it. Glowing outlines read as a sticker; keep the edge light to the window's own bloom.
+- No small bright shape near his head. A lens-shaped gap in the blinds read as an eye and was removed.
+- On the desktop he appears only in the screen's reflection. From the dread band the blinds reflect in the glass. At panic someone stands between you and that window: the stripes stop at his outline, and every few seconds the reflection surges so he is plain to see for a moment. A reflection only adds light, so he is drawn as missing light. "Reduce effects" keeps the reflection steady.
+- The light behind him is `--room-light`, which follows the dread band from cold white to red. Only the light source flickers in the meeting, so his lines stay readable.
+- `npm run e2e` checks the silhouette, the agreement on the desk, the empty reflection at dread, the figure and the surge at panic, and his closer pose.

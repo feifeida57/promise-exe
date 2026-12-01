@@ -19,3 +19,4 @@ Audience: office workers who have been promised a title, a bonus or a team that 
 - Every horror effect is driven by the `dread` value or a story event. "Reduce effects" (and `prefers-reduced-motion`) turns off flicker, shake and flashes.
 - Target desktop browsers at 1280x720 and up. Small screens only need to load and show a "best on desktop" notice.
 - A full run takes 8 to 12 minutes.
+- Never draw a cartoon face for Crane or anyone else: no mask-like heads, glowing eyes or oversized props. Show people through silhouette, light, reflection and real office detail. Reason: the code-drawn face looked cheap in review, and what the player cannot quite see is scarier.

@@ -47,14 +47,18 @@ export function App() {
   useEffect(() => () => sound.dispose(), [sound]);
 
   const showToasts = useCallback((events: readonly GameEvent[]) => {
+    // A new scene starts clean, so ledger notices do not cover the meeting.
+    const newScene = events.some((e) => e.type === 'meetingStarted' || e.type === 'ended');
     const fresh: Toast[] = [];
     for (const event of events) {
       const toast = describe(event);
       if (toast) fresh.push({ ...toast, id: nextToast.current++ });
     }
-    if (fresh.length === 0) return;
-    // A new scene starts clean, so ledger notices do not cover the meeting.
-    const newScene = events.some((e) => e.type === 'meetingStarted' || e.type === 'ended');
+    if (fresh.length === 0) {
+      // Going in early makes no notice of its own, but the old ones must still go.
+      if (newScene) setToasts([]);
+      return;
+    }
     setToasts((current) => (newScene ? fresh : [...current, ...fresh]).slice(-3));
     const ids = new Set(fresh.map((t) => t.id));
     setTimeout(() => setToasts((current) => current.filter((t) => !ids.has(t.id))), TOAST_MS);

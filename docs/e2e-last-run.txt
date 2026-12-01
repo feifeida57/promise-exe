@@ -1,9 +1,12 @@
-PROMISE.EXE e2e (Ego Lite) 2026-11-30T14:28:33.334Z
+PROMISE.EXE e2e (Ego Lite) 2026-12-01T09:08:12.118Z
 ok   R1.3 the OS reduced-motion setting turns effects off
 ok   effects are full by default
 ok   R1.1 the sound toggle switches off
 ok   R3.2 all 9 clauses stamped
+ok   meeting: Crane is a silhouette against the blinds, no agreement on the desk yet
+ok   meeting: notices from the Ledger are cleared when you walk in early
 ok   R5.2 five lines countered
+ok   final offer: the agreement lies on his desk
 ok   R6.2 all four choices open with full leverage
 ok   ending FULFILLED: 0
 ok   R8.2 R8.5 the example reads SHAKY with two flags ({"rating":"SHAKY","flags":["Spoken only","No witness"]})
@@ -13,9 +16,11 @@ ok   R8.4 Your Ledger input is not stored
 ok   R7.2 on night 2 the AI copy remembers the last ending
 ok   R4.5 five wrong pins reach the dread band
 ok   full effects: the desktop flickers and the window jitters
+ok   dread: the blinds reflect in the screen, nobody in the reflection yet
 ok   R4.5 the panic band decays text ({"band":"panic","decay":3})
-ok   panic: Crane's face flickers in
+ok   panic: someone stands in the reflection, and it surges now and then
 ok   R4.4 dread 100 forces the meeting
+ok   panic: in the meeting he sits closer
 ok   R6.2 locked choices stay visible but disabled
 ok   ending KEPT
 ok   R8.1 the title offers Your Ledger after an ending
