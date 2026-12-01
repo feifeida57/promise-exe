@@ -7,6 +7,11 @@ import { hashString, scramble } from './scramble';
 
 const SCRAMBLE_RATE: Readonly<Record<DreadBand, number>> = { calm: 0, uneasy: 0, dread: 0.14, panic: 0.28 };
 
+/** The meta line of an opened document. Story data never states the lock; it changes during the night. */
+export function openedMeta(doc: StoryDocument): string {
+  return doc.locked ? `${doc.meta} · unlocked` : doc.meta;
+}
+
 interface Props {
   doc: StoryDocument;
   state: GameState;
@@ -93,7 +98,7 @@ export function DocView({ doc, state, band, dispatch }: Props) {
       <header class="doc-head">
         <h2>{doc.title}</h2>
         <p class="doc-sub">
-          {doc.from} · {doc.meta}
+          {doc.from} · {openedMeta(doc)}
         </p>
         {doc.status && <p class={cls('presence', { haunted: doc.status.startsWith('Online') })}>{doc.status}</p>}
       </header>
@@ -154,7 +159,7 @@ export function LockedView({ doc, onUnlock }: { doc: StoryDocument; onUnlock: (p
       <header class="doc-head">
         <h2>{doc.title}</h2>
         <p class="doc-sub">
-          {doc.from} · {doc.meta}
+          {doc.from} · {doc.meta} · locked
         </p>
       </header>
       <form

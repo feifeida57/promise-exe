@@ -80,11 +80,18 @@ button:disabled {
   color: #060912;
   font-weight: 650;
 }
+/* Waiting, not faded: at high dread a faded red button is unreadable. */
+.btn.primary:disabled {
+  opacity: 1;
+  background: transparent;
+  border-color: var(--line);
+  color: var(--muted);
+}
 .btn.ghost {
   background: transparent;
 }
 .btn.danger {
-  background: var(--danger);
+  background: color-mix(in srgb, var(--danger) 26%, var(--panel-2));
   border-color: var(--danger);
   color: #fff;
 }
@@ -162,8 +169,11 @@ button:disabled {
   position: absolute;
   inset: 0;
 }
+/* The dark edges leave the top bar alone, so the clock and its buttons stay readable at panic. */
 .fx-vignette {
   background: radial-gradient(ellipse at center, transparent 50%, rgba(0, 0, 0, var(--vignette)) 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 44px, #000 120px);
+  mask-image: linear-gradient(to bottom, transparent 44px, #000 120px);
   transition: background 1.2s;
 }
 .fx-scan {
@@ -463,6 +473,9 @@ button:disabled {
   font: 10.5px/1.3 var(--font-mono);
   color: var(--faint);
   text-align: center;
+}
+.dock-foot span {
+  white-space: nowrap;
 }
 
 .window {
@@ -1097,11 +1110,12 @@ button:disabled {
   50% { opacity: 0.32; }
 }
 
+/* Top-aligned, not centered: the content changes height every beat, and centered text jumps. */
 .talk {
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  padding: 36px 44px 36px 20px;
+  justify-content: flex-start;
+  padding: clamp(48px, 11vh, 110px) 44px 36px 20px;
   max-width: 760px;
 }
 .talk-top {

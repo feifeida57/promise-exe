@@ -356,7 +356,7 @@ export const story: Story = {
       app: 'files',
       title: 'promise_exe.log',
       from: 'PROMISE.EXE',
-      meta: 'System file · locked',
+      meta: 'System file',
       locked: { prompt: 'Password hint: what does he call us?' },
       body: [
         { kind: 'p', parts: ['PROMISE.EXE v4.7 · commitment ledger · director: E. CRANE'] },
@@ -617,6 +617,7 @@ export const story: Story = {
         'You sign. The pen is warm.',
         'At 9:00 AM an email arrives: your role has been transitioned.',
         'By noon your chat status reads: Online · 1 day.',
+        'A message goes out under your name: "happy to help. always available."',
         'PROMISE.EXE: commitment #48 logged. Fulfilled: 0.',
       ],
     },
@@ -649,7 +650,7 @@ export const story: Story = {
       lines: [
         'You read clause 7(c) out loud. Then the log.',
         '"Forty-seven promises. Zero kept. Three copies running."',
-        'PROMISE.EXE: agreement void. Commitments overdue. Collecting.',
+        'PROMISE.EXE: agreement void. Commitments overdue. Collecting from E. Crane.',
         'Three statuses turn grey. One last message: "thank you. go home."',
         'The lights come on. It is just an office again.',
       ],

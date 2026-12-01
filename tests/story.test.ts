@@ -96,6 +96,10 @@ describe('story integrity', () => {
     }
   });
 
+  it('never writes a lock state into a meta line, because unlocking changes it', () => {
+    for (const doc of story.documents) expect(doc.meta, doc.id).not.toMatch(/lock/i);
+  });
+
   it('schedules story events inside the night', () => {
     for (const event of story.events) {
       expect(event.minute).toBeGreaterThan(0);

@@ -38,7 +38,7 @@ const CHOICES: readonly { choice: FinalChoice; label: string; need: string }[] =
   { choice: 'sign', label: 'Sign it', need: '' },
   { choice: 'walk', label: 'Walk out', need: '' },
   { choice: 'writing', label: 'Put it in writing', need: 'Needs 3 countered lines' },
-  { choice: 'finePrint', label: 'Read the fine print aloud', need: 'Needs 4 countered lines and both agreement cards' },
+  { choice: 'finePrint', label: 'Read the fine print aloud', need: 'Needs 4 countered lines and both cards from The Agreement' },
 ];
 
 export function Meeting({ state, lastEvents, dispatch, sound, onToggleSound }: Props) {

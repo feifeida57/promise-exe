@@ -2,7 +2,7 @@
 
 *Your boss made you promises. The system kept the receipts.*
 
-A workplace horror puzzle for **Kiroween 2026** (Costume Contest). It is 11:00 PM on floor 13 of Hollowmere. At midnight your director, Ellis Crane, wants you in Room 13B, with a pen. You have one hour to read the office, prove which of his promises were lies, and decide what to do with that pen.
+A workplace horror puzzle for **Kiroween 2026** (Costume Contest). It is 11:00 PM on floor 13 of Hollowmere. At midnight your director, Ellis Crane, wants you in Room 13B with a pen. You have one hour to read the office, prove which of his promises were lies, and decide what to do with that pen.
 
 **Play:** https://feifeida57.github.io/promise-exe/ (desktop browser, about 10 minutes, no sign-up, works offline once loaded)
 

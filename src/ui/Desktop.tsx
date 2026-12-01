@@ -4,7 +4,7 @@ import { RULES } from '../engine/rules';
 import { clauseCount, clockText, dreadBand } from '../engine/select';
 import type { Action, AppId, GameState, StepResult } from '../engine/types';
 import { Reflection } from './Crane';
-import { DocView, LockedView } from './DocView';
+import { DocView, LockedView, openedMeta } from './DocView';
 import { cls, DreadMeter, Icon, SoundToggle, type ViewId } from './kit';
 import { Ledger } from './Ledger';
 
@@ -76,7 +76,7 @@ export function Desktop({ state, dispatch, sound, onToggleSound }: Props) {
             class="btn ghost"
             disabled={state.breaths >= RULES.maxBreaths}
             onClick={() => dispatch({ type: 'breathe' })}
-            title={`${RULES.breatheMinutes} minutes, −${RULES.breatheRelief} dread`}
+            title={`Lowers dread by ${RULES.breatheRelief}. Costs ${RULES.breatheMinutes} minutes.`}
           >
             Breathe ({RULES.maxBreaths - state.breaths})
           </button>
@@ -85,8 +85,9 @@ export function Desktop({ state, dispatch, sound, onToggleSound }: Props) {
             class={cls('btn', { danger: armed })}
             onClick={() => (armed ? dispatch({ type: 'goToMeeting' }) : setArmed(true))}
             onBlur={() => setArmed(false)}
+            title="The meeting starts at once. Only stamped clauses become cards."
           >
-            {armed ? 'Sure? Click again' : 'Go to Room 13B'}
+            {armed ? 'Go now? Click again' : 'Go to Room 13B'}
           </button>
         </div>
       </header>
@@ -113,7 +114,7 @@ export function Desktop({ state, dispatch, sound, onToggleSound }: Props) {
         ))}
         <div class="dock-foot">
           <span>12:00 AM</span>
-          <span>1:1 · Room 13B</span>
+          <span>Room 13B</span>
           <span>Ellis Crane</span>
         </div>
       </nav>
@@ -150,7 +151,9 @@ export function Desktop({ state, dispatch, sound, onToggleSound }: Props) {
                         {locked && <span aria-label="locked">🔒︎ </span>}
                         {doc.title}
                       </span>
-                      <span class="doc-meta">{opened ? doc.meta : locked ? 'Locked' : `Unread · ${openCost} min`}</span>
+                      <span class="doc-meta">
+                        {opened ? openedMeta(doc) : locked ? 'Locked' : `Unread · ${openCost} min`}
+                      </span>
                     </button>
                   </li>
                 );

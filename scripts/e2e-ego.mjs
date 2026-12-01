@@ -54,6 +54,45 @@ const animationOf = (selector) =>
     const el = document.querySelector(s);
     return el ? getComputedStyle(el).animationName : null;
   }, selector);
+// WCAG contrast of an element's text against its own face, with its opacity applied over what is behind it.
+const contrastOf = (selector) =>
+  page.evaluate((s) => {
+    const el = document.querySelector(s);
+    if (!el) return 0;
+    // Computed colors come as rgb()/rgba(), or as color(srgb r g b / a) in 0..1 for color-mix().
+    // Mid-transition Chrome may report oklab(); call this only once transitions have settled.
+    const rgba = (value) => {
+      const n = (value.match(/[\d.]+/g) ?? []).map(Number);
+      const a = n.length > 3 ? n[3] : 1;
+      if (value.startsWith('rgb')) return { c: n.slice(0, 3), a };
+      if (value.startsWith('color(srgb')) return { c: n.slice(0, 3).map((v) => v * 255), a };
+      throw new Error(`contrastOf cannot read the color ${value}`);
+    };
+    const over = (top, a, base) => top.map((v, i) => v * a + base[i] * (1 - a));
+    const lum = (c) => {
+      const [r, g, b] = c.map((v) => {
+        const x = v / 255;
+        return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    let backdrop = [0, 0, 0];
+    for (let node = el.parentElement; node; node = node.parentElement) {
+      const bg = rgba(getComputedStyle(node).backgroundColor);
+      if (bg.a >= 0.8) {
+        backdrop = bg.c;
+        break;
+      }
+    }
+    const style = getComputedStyle(el);
+    const opacity = Number(style.opacity);
+    const fill = rgba(style.backgroundColor);
+    const face = over(over(fill.c, fill.a, backdrop), opacity, backdrop);
+    const ink = over(rgba(style.color).c, opacity, backdrop);
+    const [hi, lo] = [lum(ink), lum(face)].sort((a, b) => b - a);
+    return Math.round(((hi + 0.05) / (lo + 0.05)) * 10) / 10;
+  }, selector);
+const talkTop = () => page.evaluate(() => Math.round(document.querySelector('.talk-top').getBoundingClientRect().top));
 const openApp = (name) => click(`css=.dock-btn:has-text("${name}")`);
 const read = async (app, docTitle, clipText) => {
   await openApp(app);
@@ -104,6 +143,14 @@ try {
   // ---------------------------------------------------------------- night 1: FULFILLED: 0
   await click('css=.btn:has-text("Begin shift")', 'Begin the shift');
   await page.waitForSelector('css=.desktop');
+  check(
+    await page.evaluate(() =>
+      [...document.querySelectorAll('.dock-foot span')].every(
+        (s) => s.getBoundingClientRect().height < 1.5 * parseFloat(getComputedStyle(s).lineHeight),
+      ),
+    ),
+    'the meeting note in the sidebar keeps each line whole',
+  );
   await read('Mail', 'Atlas 1.0 is live', 'Release date');
   await shot('02-desktop-mail');
   await read('Mail', 'Promotion cycle', 'no promotion requests');
@@ -117,6 +164,15 @@ try {
   await click('css=.doc-item:has-text("promise_exe.log")');
   await page.fill('#lock-input', 'Family');
   await click('css=.lock .btn', 'Unlock the log');
+  await page.waitForSelector('css=.clip:has-text("Commitments issued")');
+  const logMeta = await page.evaluate(() => ({
+    head: document.querySelector('.doc-sub')?.textContent ?? '',
+    list: document.querySelector('.doc-item.active .doc-meta')?.textContent ?? '',
+  }));
+  check(
+    logMeta.head.endsWith('· unlocked') && logMeta.list.endsWith('· unlocked'),
+    `R2.5 once unlocked, the log no longer says locked (${JSON.stringify(logMeta)})`,
+  );
   await click('css=.clip:has-text("Commitments issued")', 'Clip evidence');
   await shot('04-log-unlocked');
 
@@ -150,6 +206,7 @@ try {
     'meeting: notices from the Ledger are cleared when you walk in early',
   );
   await shot('06-meeting');
+  const firstTop = await talkTop();
   for (const [i, card] of [
     'Atlas shipped Sept 27, three days early.',
     'HR never received a promotion request.',
@@ -161,6 +218,8 @@ try {
     await click(`css=.card:has-text("${card}")`, 'Present a card');
   }
   await page.waitForSelector('css=.final');
+  const finalTop = await talkTop();
+  check(Math.abs(firstTop - finalTop) <= 2, `meeting: the top row stays put from the first line to the pen (${firstTop} → ${finalTop})`);
   check((await page.evaluate(() => document.querySelectorAll('.pip.on').length)) === 5, 'R5.2 five lines countered');
   check(await page.evaluate(() => document.querySelector('.scene-paper') !== null), 'final offer: the agreement lies on his desk');
   check(
@@ -226,10 +285,17 @@ try {
   );
   check(
     await page.evaluate(
-      () => document.querySelector('.reflection-glare') !== null && document.querySelector('.reflection-figure') === null,
+      () =>
+        document.querySelector('.reflection-glare .reflection-glow') !== null &&
+        document.querySelector('.reflection-figure') === null,
     ),
-    'dread: the blinds reflect in the screen, nobody in the reflection yet',
+    'dread: the window glows in the screen, nobody in the reflection yet',
   );
+  const meter = await page.evaluate(() => ({
+    name: document.querySelector('.dread-label')?.textContent,
+    band: document.querySelector('.dread-band')?.textContent,
+  }));
+  check(meter.band !== meter.name, `dread: the band label is not the meter's own name (${JSON.stringify(meter)})`);
   await shot('11-band-dread');
   await wrongPins(["Dana's old role", 'Next year']);
   await openApp('Files');
@@ -248,6 +314,16 @@ try {
     'panic: someone stands in the reflection, and it surges now and then',
   );
   await shot('12-band-panic');
+  await openApp('Ledger');
+  const waitingPin = await contrastOf('.pin-bar .btn');
+  await click('css=.topbar-actions .btn:has-text("Room 13B")', 'Arm the room button');
+  await page.waitForTimeout(400); // let the button's color transition finish
+  const armedRoom = await contrastOf('.topbar-actions .btn.danger');
+  await page.evaluate(() => document.activeElement?.blur());
+  check(
+    waitingPin >= 4.5 && armedRoom >= 4.5,
+    `panic: the waiting Pin button and the room confirm stay readable (contrast ${waitingPin} and ${armedRoom}, need 4.5)`,
+  );
   await wrongPins(['just paperwork']);
   await page.waitForSelector('css=.meeting');
   check((await bodyText()).includes("You don't remember walking here"), 'R4.4 dread 100 forces the meeting');
@@ -258,7 +334,10 @@ try {
   await shot('13-meeting-panic');
   await staySilent(5);
   const locked = await page.evaluate(() => [...document.querySelectorAll('.choice')].filter((b) => b.disabled).length);
-  check(locked === 2, 'R6.2 locked choices stay visible but disabled');
+  check(
+    locked === 2 && (await bodyText()).includes('both cards from The Agreement'),
+    'R6.2 locked choices stay visible but disabled, and say what they need',
+  );
   await click('css=.choice:has-text("Sign it")', 'Sign');
   await page.waitForSelector('css=.ending');
   await page.waitForTimeout(4500);
@@ -326,3 +405,5 @@ const verdict = failures.length === 0 ? 'E2E PASS' : `E2E FAIL (${failures.lengt
 const report = [`PROMISE.EXE e2e (Ego Lite) ${new Date().toISOString()}`, ...log, verdict, ''].join('\n');
 await fs.writeFile(`${ROOT}/docs/e2e-last-run.txt`, report);
 console.log(report);
+// Close the run's tab and task space, so repeated runs do not pile up in Ego Lite.
+await task.finish({ keep: [] }).catch(() => {});

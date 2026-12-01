@@ -1,10 +1,13 @@
-PROMISE.EXE e2e (Ego Lite) 2026-12-01T09:08:12.118Z
+PROMISE.EXE e2e (Ego Lite) 2026-12-01T12:45:26.290Z
 ok   R1.3 the OS reduced-motion setting turns effects off
 ok   effects are full by default
 ok   R1.1 the sound toggle switches off
+ok   the meeting note in the sidebar keeps each line whole
+ok   R2.5 once unlocked, the log no longer says locked ({"head":"PROMISE.EXE · System file · unlocked","list":"System file · unlocked"})
 ok   R3.2 all 9 clauses stamped
 ok   meeting: Crane is a silhouette against the blinds, no agreement on the desk yet
 ok   meeting: notices from the Ledger are cleared when you walk in early
+ok   meeting: the top row stays put from the first line to the pen (99 → 99)
 ok   R5.2 five lines countered
 ok   final offer: the agreement lies on his desk
 ok   R6.2 all four choices open with full leverage
@@ -16,12 +19,14 @@ ok   R8.4 Your Ledger input is not stored
 ok   R7.2 on night 2 the AI copy remembers the last ending
 ok   R4.5 five wrong pins reach the dread band
 ok   full effects: the desktop flickers and the window jitters
-ok   dread: the blinds reflect in the screen, nobody in the reflection yet
+ok   dread: the window glows in the screen, nobody in the reflection yet
+ok   dread: the band label is not the meter's own name ({"name":"Dread","band":"Afraid"})
 ok   R4.5 the panic band decays text ({"band":"panic","decay":3})
 ok   panic: someone stands in the reflection, and it surges now and then
+ok   panic: the waiting Pin button and the room confirm stay readable (contrast 6.2 and 12.9, need 4.5)
 ok   R4.4 dread 100 forces the meeting
 ok   panic: in the meeting he sits closer
-ok   R6.2 locked choices stay visible but disabled
+ok   R6.2 locked choices stay visible but disabled, and say what they need
 ok   ending KEPT
 ok   R8.1 the title offers Your Ledger after an ending
 ok   R1.3 reduce effects: no flicker or shake at the dread band ({"root":{"dread":"dread","effects":"reduced","lights":"on","phase":"investigate"},"desktop":"none","window":"none"})

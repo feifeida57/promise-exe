@@ -217,6 +217,12 @@ export function Reflection({ band }: { band: DreadBand }) {
             <stop offset="0" stop-color="#fff" />
             <stop offset="1" stop-color="#000" />
           </radialGradient>
+          {/* The window's light smeared across the glass, brightest behind where his head would be.
+              Stripes alone break his outline into dashes; a smooth glow keeps it one shape. */}
+          <radialGradient id="refl-glow" cx="0.75" cy="0.33" r="0.45">
+            <stop offset="0" stop-color="currentColor" stop-opacity="0.5" />
+            <stop offset="1" stop-color="currentColor" stop-opacity="0" />
+          </radialGradient>
           <filter id="refl-hole" x="-20%" y="-20%" width="140%" height="140%">
             <feGaussianBlur stdDeviation="3.5" />
           </filter>
@@ -229,7 +235,10 @@ export function Reflection({ band }: { band: DreadBand }) {
             )}
           </mask>
         </defs>
-        <rect width="1600" height="1000" fill="url(#refl-slats)" mask="url(#refl-mask)" />
+        <g mask="url(#refl-mask)">
+          <rect class="reflection-glow" width="1600" height="1000" fill="url(#refl-glow)" />
+          <rect width="1600" height="1000" fill="url(#refl-slats)" />
+        </g>
       </svg>
     </div>
   );

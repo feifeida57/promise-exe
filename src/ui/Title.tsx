@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks';
 import { story } from '../content/story';
+import { RULES } from '../engine/rules';
 import type { Memory, Settings } from './storage';
 
 interface Props {
@@ -11,11 +12,11 @@ interface Props {
 }
 
 const HOW_TO_PLAY: readonly string[] = [
-  'It is 11:00 PM. At midnight your director wants you in Room 13B, with a pen.',
-  'Read Mail, Chat, Files and Calendar. Opening something new costs 2 minutes.',
+  'It is 11:00 PM. At midnight your director wants you in Room 13B with a pen.',
+  `Read Mail, Chat, Files and Calendar. Opening something new costs ${RULES.openMinutes} minutes.`,
   'Click the faintly glowing lines to clip them as evidence.',
   'In the Ledger, pick a clause of a promise, pick the evidence that proves or breaks it, and pin it. Wrong pins cost time and raise dread.',
-  'Dread changes what you see. Breathe if you must.',
+  `Dread changes what you see, and high dread scrambles words. Breathe lowers it by ${RULES.breatheRelief} for ${RULES.breatheMinutes} minutes, ${RULES.maxBreaths} times a night.`,
   'In the meeting, counter his lines with your stamped cards. Then decide what to do with the pen.',
 ];
 

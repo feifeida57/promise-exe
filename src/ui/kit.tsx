@@ -27,7 +27,8 @@ export function StampMark({ stamp }: { stamp: Stamp }) {
 const BAND_LABEL: Readonly<Record<DreadBand, string>> = {
   calm: 'Calm',
   uneasy: 'Uneasy',
-  dread: 'Dread',
+  // Not "Dread": the meter is already called Dread, and "DREAD ▬ DREAD" reads like a typo.
+  dread: 'Afraid',
   panic: 'Panic',
 };
 
