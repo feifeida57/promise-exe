@@ -1,6 +1,7 @@
-import { story } from '../content/story';
+import { RULES } from '../engine/rules';
 import { clauseCount } from '../engine/select';
 import type { GameState } from '../engine/types';
+import { useLocale } from './i18n';
 import { cls } from './kit';
 import type { Memory } from './storage';
 
@@ -13,20 +14,21 @@ interface Props {
 }
 
 export function Ending({ state, memory, onAgain, onTitle, onYourLedger }: Props) {
+  const { story, t } = useLocale();
   const ending = story.endings.find((e) => e.id === state.ending);
   if (!ending) return null;
   const lines = state.panicked && ending.panicLine ? [ending.panicLine, ...ending.lines.slice(1)] : ending.lines;
   const stats: readonly [string, string][] = [
-    ['Evidence clipped', `${state.clipped.length}/${story.evidence.length}`],
-    ['Clauses stamped', `${Object.keys(state.stamps).length}/${clauseCount(story)}`],
-    ['Lines countered', `${state.countered.length}/${story.meeting.length}`],
-    ['Wrong pins', String(state.wrongPins)],
-    ['Minutes used', `${state.minute}/60`],
+    [t.statClipped, `${state.clipped.length}/${story.evidence.length}`],
+    [t.statStamped, `${Object.keys(state.stamps).length}/${clauseCount(story)}`],
+    [t.statCountered, `${state.countered.length}/${story.meeting.length}`],
+    [t.statWrongPins, String(state.wrongPins)],
+    [t.statMinutes, `${state.minute}/${RULES.nightMinutes}`],
   ];
 
   return (
     <div class={`ending ending--${ending.tone}`}>
-      <p class="ending-kicker">Night #{state.night} · ending</p>
+      <p class="ending-kicker">{t.endingKicker(state.night)}</p>
       <h1 class="ending-title glitch-text" data-text={ending.title}>
         {ending.title}
       </h1>
@@ -46,31 +48,27 @@ export function Ending({ state, memory, onAgain, onTitle, onYourLedger }: Props)
         ))}
       </dl>
       <div class="gallery">
-        <p>
-          Endings found {memory.found.length}/{story.endings.length}
-        </p>
+        <p>{t.endingsFound(memory.found.length, story.endings.length)}</p>
         <ul>
           {story.endings.map((e) => (
             <li key={e.id} class={cls('gallery-item', { 'is-found': memory.found.includes(e.id) })}>
-              {memory.found.includes(e.id) ? e.title : '? ? ?'}
+              {memory.found.includes(e.id) ? e.title : t.unknownEnding}
             </li>
           ))}
         </ul>
       </div>
       <div class="ending-actions">
         <button type="button" class="btn primary big" onClick={onAgain}>
-          Begin night #{memory.night}
+          {t.beginNight(memory.night)}
         </button>
         <button type="button" class="btn ghost" onClick={onYourLedger}>
-          Your Ledger: check a real promise
+          {t.yourLedgerCheck}
         </button>
         <button type="button" class="btn ghost" onClick={onTitle}>
-          Title screen
+          {t.titleScreen}
         </button>
       </div>
-      <p class="lesson">
-        Outside the game: ask for promises in writing, with a date and a condition. Read the fine print before you sign.
-      </p>
+      <p class="lesson">{t.lesson}</p>
     </div>
   );
 }

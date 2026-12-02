@@ -1,27 +1,14 @@
 import { useState } from 'preact/hooks';
-import { story } from '../content/story';
 import { RULES } from '../engine/rules';
-import { clauseCount, clockText, dreadBand } from '../engine/select';
+import { clauseCount, dreadBand } from '../engine/select';
 import type { Action, AppId, GameState, StepResult } from '../engine/types';
 import { Reflection } from './Crane';
 import { DocView, LockedView, openedMeta } from './DocView';
+import { useLocale } from './i18n';
 import { cls, DreadMeter, Icon, SoundToggle, type ViewId } from './kit';
 import { Ledger } from './Ledger';
 
-const VIEWS: readonly { id: ViewId; label: string }[] = [
-  { id: 'mail', label: 'Mail' },
-  { id: 'chat', label: 'Chat' },
-  { id: 'files', label: 'Files' },
-  { id: 'calendar', label: 'Calendar' },
-  { id: 'ledger', label: 'Ledger' },
-];
-
-const EMPTY_HINT: Readonly<Record<AppId, string>> = {
-  mail: 'Pick a message. Reading something new costs time.',
-  chat: 'Pick a conversation. Some of them are still typing.',
-  files: 'Pick a file. One of them is locked.',
-  calendar: 'Pick an event.',
-};
+const VIEWS: readonly ViewId[] = ['mail', 'chat', 'files', 'calendar', 'ledger'];
 
 interface Props {
   state: GameState;
@@ -34,6 +21,7 @@ export function Desktop({ state, dispatch, sound, onToggleSound }: Props) {
   const [view, setView] = useState<ViewId>('mail');
   const [selected, setSelected] = useState<Partial<Record<AppId, string>>>({});
   const [armed, setArmed] = useState(false);
+  const { story, t, clock } = useLocale();
   const band = dreadBand(state.dread);
   const openCost = state.dread >= RULES.panicDread ? RULES.openMinutesPanic : RULES.openMinutes;
   const stamped = Object.keys(state.stamps).length;
@@ -62,11 +50,11 @@ export function Desktop({ state, dispatch, sound, onToggleSound }: Props) {
       <header class="topbar">
         <div class="brand">
           <span class="brand-mark" aria-hidden="true" />
-          Hollowmere Workplace OS
+          {t.brand}
         </div>
-        <div class="clock" aria-label={`Time ${clockText(state.minute)}, ${minutesLeft} minutes to midnight`}>
-          {clockText(state.minute)}
-          <small>{minutesLeft} min to midnight</small>
+        <div class="clock" aria-label={t.clockLabel(clock(state.minute), minutesLeft)}>
+          {clock(state.minute)}
+          <small>{t.toMidnight(minutesLeft)}</small>
         </div>
         <DreadMeter dread={state.dread} />
         <div class="topbar-actions">
@@ -76,52 +64,52 @@ export function Desktop({ state, dispatch, sound, onToggleSound }: Props) {
             class="btn ghost"
             disabled={state.breaths >= RULES.maxBreaths}
             onClick={() => dispatch({ type: 'breathe' })}
-            title={`Lowers dread by ${RULES.breatheRelief}. Costs ${RULES.breatheMinutes} minutes.`}
+            title={t.breatheTitle}
           >
-            Breathe ({RULES.maxBreaths - state.breaths})
+            {t.breathe(RULES.maxBreaths - state.breaths)}
           </button>
           <button
             type="button"
             class={cls('btn', { danger: armed })}
             onClick={() => (armed ? dispatch({ type: 'goToMeeting' }) : setArmed(true))}
             onBlur={() => setArmed(false)}
-            title="The meeting starts at once. Only stamped clauses become cards."
+            title={t.goTitle}
           >
-            {armed ? 'Go now? Click again' : 'Go to Room 13B'}
+            {armed ? t.goArmed : t.go}
           </button>
         </div>
       </header>
 
-      <nav class="dock" aria-label="Apps">
-        {VIEWS.map((v) => (
+      <nav class="dock" aria-label={t.apps}>
+        {VIEWS.map((id) => (
           <button
             type="button"
-            key={v.id}
-            class={cls('dock-btn', { active: view === v.id })}
-            aria-pressed={view === v.id}
-            onClick={() => setView(v.id)}
+            key={id}
+            class={cls('dock-btn', { active: view === id })}
+            aria-pressed={view === id}
+            onClick={() => setView(id)}
           >
-            <Icon id={v.id} />
-            <span>{v.label}</span>
-            {v.id === 'ledger' ? (
+            <Icon id={id} />
+            <span>{t.view[id]}</span>
+            {id === 'ledger' ? (
               <span class="badge badge--ledger">
                 {stamped}/{clauseCount(story)}
               </span>
             ) : (
-              unread(v.id) > 0 && <span class="badge">{unread(v.id)}</span>
+              unread(id) > 0 && <span class="badge">{unread(id)}</span>
             )}
           </button>
         ))}
         <div class="dock-foot">
-          <span>12:00 AM</span>
-          <span>Room 13B</span>
+          <span>{clock(RULES.nightMinutes)}</span>
+          <span>{t.room}</span>
           <span>Ellis Crane</span>
         </div>
       </nav>
 
       <main class="window">
         <div class="window-bar">
-          <span>{VIEWS.find((v) => v.id === view)?.label}</span>
+          <span>{t.view[view]}</span>
           <span class="window-dots" aria-hidden="true">
             <i />
             <i />
@@ -145,14 +133,14 @@ export function Desktop({ state, dispatch, sound, onToggleSound }: Props) {
                     >
                       <span class="doc-from">
                         {doc.from}
-                        {doc.status?.startsWith('Online') && <i class="online-dot" aria-label="online" />}
+                        {doc.status?.startsWith(t.onlinePrefix) && <i class="online-dot" aria-label={t.online} />}
                       </span>
                       <span class="doc-title">
-                        {locked && <span aria-label="locked">🔒︎ </span>}
+                        {locked && <span aria-label={t.locked}>🔒︎ </span>}
                         {doc.title}
                       </span>
                       <span class="doc-meta">
-                        {opened ? openedMeta(doc) : locked ? 'Locked' : `Unread · ${openCost} min`}
+                        {opened ? openedMeta(doc, t) : locked ? t.lockedMeta : t.unread(openCost)}
                       </span>
                     </button>
                   </li>
@@ -160,7 +148,7 @@ export function Desktop({ state, dispatch, sound, onToggleSound }: Props) {
               })}
             </ul>
             <section class="reader" aria-live="polite">
-              {!current && <p class="reader-empty">{EMPTY_HINT[app]}</p>}
+              {!current && <p class="reader-empty">{t.emptyHint[app]}</p>}
               {current &&
                 (current.locked && !state.unlocked.includes(current.id) ? (
                   <LockedView doc={current} onUnlock={(password) => unlock(current.id, password)} />

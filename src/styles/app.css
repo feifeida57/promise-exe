@@ -1546,3 +1546,23 @@ button:disabled {
     grid-template-columns: 1fr;
   }
 }
+
+/* ------------------------------------------------------------- Chinese */
+/* Wide tracking pulls Chinese characters apart; labels read better tight. The logo stays Latin. */
+:lang(zh) .toast b,
+:lang(zh) .ending-kicker,
+:lang(zh) .dread,
+:lang(zh) .window-bar,
+:lang(zh) .clip-tag,
+:lang(zh) .clause-kind,
+:lang(zh) .stamp,
+:lang(zh) .room-sign,
+:lang(zh) .leverage,
+:lang(zh) .hand-label,
+:lang(zh) .contract-title,
+:lang(zh) .stats dt,
+:lang(zh) .field > legend,
+:lang(zh) .rating,
+:lang(zh) .yl-mark {
+  letter-spacing: 0.02em;
+}

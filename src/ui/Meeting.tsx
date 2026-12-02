@@ -1,8 +1,10 @@
-import { story } from '../content/story';
-import { canChoose, cards, clockText, leverage } from '../engine/select';
-import type { Action, FinalChoice, GameEvent, GameState, StepResult } from '../engine/types';
+import { RULES } from '../engine/rules';
+import { canChoose, cards, leverage } from '../engine/select';
+import type { Action, FinalChoice, GameEvent, GameState, Story, StepResult } from '../engine/types';
 import { RoomScene, type Mood } from './Crane';
+import { useLocale } from './i18n';
 import { cls, DreadMeter, SoundToggle, StampMark } from './kit';
+import type { Strings } from './strings';
 
 interface Props {
   state: GameState;
@@ -17,48 +19,41 @@ interface Reaction {
   readonly text: string;
 }
 
-const INTRO: Readonly<Record<'time' | 'dread' | 'early', string>> = {
-  early: "You're early. Good. Sit.",
-  time: 'Midnight. Right on time. Sit.',
-  dread: "You don't remember walking here. He is already smiling.",
-};
-
-function reactionFrom(events: readonly GameEvent[], state: GameState): Reaction | null {
+function reactionFrom(events: readonly GameEvent[], state: GameState, story: Story, t: Strings): Reaction | null {
   for (const event of [...events].reverse()) {
     const line = 'lineId' in event ? story.meeting.find((l) => l.id === event.lineId) : undefined;
     if (event.type === 'countered' && line) return { kind: 'counter', text: line.onCounter };
     if (event.type === 'wrongCard' && line) return { kind: 'wrong', text: line.onWrong };
     if (event.type === 'silence' && line) return { kind: 'silent', text: line.onSilent };
   }
-  if (state.meetingReason && state.line === 0) return { kind: 'intro', text: INTRO[state.meetingReason] };
+  if (state.meetingReason && state.line === 0) return { kind: 'intro', text: t.intro[state.meetingReason] };
   return null;
 }
 
-const CHOICES: readonly { choice: FinalChoice; label: string; need: string }[] = [
-  { choice: 'sign', label: 'Sign it', need: '' },
-  { choice: 'walk', label: 'Walk out', need: '' },
-  { choice: 'writing', label: 'Put it in writing', need: 'Needs 3 countered lines' },
-  { choice: 'finePrint', label: 'Read the fine print aloud', need: 'Needs 4 countered lines and both cards from The Agreement' },
-];
+const CHOICES: readonly FinalChoice[] = ['sign', 'walk', 'writing', 'finePrint'];
+
+const need = (choice: FinalChoice, t: Strings): string =>
+  choice === 'writing' ? t.needWriting : choice === 'finePrint' ? t.needFinePrint : '';
 
 export function Meeting({ state, lastEvents, dispatch, sound, onToggleSound }: Props) {
+  const { story, t, clock } = useLocale();
   const line = story.meeting[state.line];
   const owned = cards(story, state);
-  const reaction = reactionFrom(lastEvents, state);
+  const reaction = reactionFrom(lastEvents, state, story, t);
   const lev = leverage(state);
   const mood: Mood = reaction?.kind === 'counter' ? 'cracked' : lev >= 3 ? 'tense' : 'smug';
 
   return (
     <div class="meeting">
-      <section class="room" aria-label="Room 13B">
-        <p class="room-sign">ROOM 13B · {clockText(60)}</p>
+      <section class="room" aria-label={t.room}>
+        <p class="room-sign">{t.roomSign(clock(RULES.nightMinutes))}</p>
         <RoomScene mood={mood} beat={`${state.line}:${state.wrongCards}`} paper={state.phase === 'final'} />
       </section>
 
       <section class="talk">
         <div class="talk-top">
-          <span class="leverage" aria-label={`Leverage ${lev} of ${story.meeting.length}`}>
-            Leverage{' '}
+          <span class="leverage" aria-label={t.leverageLabel(lev, story.meeting.length)}>
+            {t.leverage}{' '}
             {story.meeting.map((l) => (
               <i key={l.id} class={cls('pip', { on: state.countered.includes(l.id) })} />
             ))}
@@ -78,9 +73,9 @@ export function Meeting({ state, lastEvents, dispatch, sound, onToggleSound }: P
             </p>
             <p class="boss-line">“{line.text}”</p>
             <div class="hand">
-              <p class="hand-label">Counter with a card, or stay silent</p>
+              <p class="hand-label">{t.handLabel}</p>
               {owned.length === 0 ? (
-                <p class="hint">You stamped nothing in the Ledger. You have no cards.</p>
+                <p class="hint">{t.noCards}</p>
               ) : (
                 <ul class="cards">
                   {owned.map((card) => (
@@ -99,9 +94,9 @@ export function Meeting({ state, lastEvents, dispatch, sound, onToggleSound }: P
                 </ul>
               )}
               <button type="button" class="btn ghost" onClick={() => dispatch({ type: 'silent' })}>
-                Stay silent
+                {t.staySilent}
               </button>
-              <p class="small">A wrong card raises dread by 15. At 100 dread, your hand signs for you.</p>
+              <p class="small">{t.wrongCardNote}</p>
             </div>
           </>
         )}
@@ -110,22 +105,22 @@ export function Meeting({ state, lastEvents, dispatch, sound, onToggleSound }: P
           <div class="final">
             <p class="boss-line">“{story.final.text}”</p>
             <div class="contract" aria-hidden="true">
-              <p class="contract-title">PROMISE EXTENSION AGREEMENT</p>
-              <p>Employee #0413 · Signature ______________</p>
+              <p class="contract-title">{t.contractTitle}</p>
+              <p>{t.contractLine}</p>
             </div>
             <div class="choices">
-              {CHOICES.map((option) => {
-                const open = canChoose(story, state, option.choice);
+              {CHOICES.map((choice) => {
+                const open = canChoose(story, state, choice);
                 return (
                   <button
                     type="button"
-                    key={option.choice}
-                    class={cls('choice', { locked: !open, sign: option.choice === 'sign' })}
+                    key={choice}
+                    class={cls('choice', { locked: !open, sign: choice === 'sign' })}
                     disabled={!open}
-                    onClick={() => dispatch({ type: 'choose', choice: option.choice })}
+                    onClick={() => dispatch({ type: 'choose', choice })}
                   >
-                    <span>{option.label}</span>
-                    {!open && <small>{option.need}</small>}
+                    <span>{t.choice[choice]}</span>
+                    {!open && <small>{need(choice, t)}</small>}
                   </button>
                 );
               })}

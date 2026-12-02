@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
-import { dreadBand, type DreadBand } from '../engine/select';
+import { dreadBand } from '../engine/select';
 import type { AppId, Stamp } from '../engine/types';
+import { useLocale } from './i18n';
 
 /** Join a base class with the flags that are on. */
 export function cls(base: string, flags: Readonly<Record<string, boolean>> = {}): string {
@@ -21,45 +22,40 @@ export function useReducedMotion(): boolean {
 }
 
 export function StampMark({ stamp }: { stamp: Stamp }) {
-  return <span class={`stamp stamp--${stamp.toLowerCase()}`}>{stamp}</span>;
+  const { t } = useLocale();
+  return <span class={`stamp stamp--${stamp.toLowerCase()}`}>{t.stamp[stamp]}</span>;
 }
 
-const BAND_LABEL: Readonly<Record<DreadBand, string>> = {
-  calm: 'Calm',
-  uneasy: 'Uneasy',
-  // Not "Dread": the meter is already called Dread, and "DREAD ▬ DREAD" reads like a typo.
-  dread: 'Afraid',
-  panic: 'Panic',
-};
-
 export function DreadMeter({ dread }: { dread: number }) {
+  const { t } = useLocale();
   const band = dreadBand(dread);
   return (
     <div
       class={`dread dread--${band}`}
       role="meter"
-      aria-label="Dread"
+      aria-label={t.dread}
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={dread}
     >
-      <span class="dread-label">Dread</span>
+      <span class="dread-label">{t.dread}</span>
       <span class="dread-track">
         <span class="dread-fill" style={{ width: `${dread}%` }} />
       </span>
-      <span class="dread-band">{BAND_LABEL[band]}</span>
+      <span class="dread-band">{t.band[band]}</span>
     </div>
   );
 }
 
 /** R1.5: mute or unmute at any time during a run. */
 export function SoundToggle({ on, onToggle }: { on: boolean; onToggle: () => void }) {
+  const { t } = useLocale();
   return (
     <button
       type="button"
       class="btn ghost sound-toggle"
       aria-pressed={on}
-      title={on ? 'Mute sound' : 'Turn sound on'}
+      title={on ? t.muteSound : t.soundOn}
       onClick={onToggle}
     >
       <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -67,7 +63,7 @@ export function SoundToggle({ on, onToggle }: { on: boolean; onToggle: () => voi
           d={on ? 'M4 9h4l5-4v14l-5-4H4z M16 9c1.5 1.5 1.5 4.5 0 6 M18.5 6.5c3 3 3 8 0 11' : 'M4 9h4l5-4v14l-5-4H4z M16 9l5 6 M21 9l-5 6'}
         />
       </svg>
-      <span class="sr-only">Sound</span>
+      <span class="sr-only">{t.sound}</span>
     </button>
   );
 }

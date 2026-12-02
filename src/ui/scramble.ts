@@ -24,11 +24,28 @@ export interface Word {
   readonly glitched: boolean;
 }
 
-/** Split text into words and replace roughly `rate` of the longer ones with glyphs. */
+const HAN = /\p{Script=Han}/u;
+
+/** Chinese has no spaces: a run of Han characters becomes 2-character chunks. Text without Han is unchanged. */
+function tokens(text: string): string[] {
+  return text.split(/(\s+)/).flatMap((word) =>
+    HAN.test(word)
+      ? word
+          .split(/(\p{Script=Han}+)/u)
+          .filter((piece) => piece !== '')
+          .flatMap((piece) => (HAN.test(piece) ? (piece.match(/\p{Script=Han}{1,2}/gu) ?? []) : [piece]))
+      : [word],
+  );
+}
+
+/** A long English word or any Chinese chunk can decay. */
+const decays = (word: string): boolean => HAN.test(word) || word.trim().length >= 4;
+
+/** Split text into words (or Chinese chunks) and replace roughly `rate` of the longer ones with glyphs. */
 export function scramble(text: string, seed: number, rate: number): Word[] {
-  return text.split(/(\s+)/).map((word, i) => {
+  return tokens(text).map((word, i) => {
     const plain = { text: word, original: word, glitched: false };
-    if (rate <= 0 || word.trim().length < 4) return plain;
+    if (rate <= 0 || !decays(word)) return plain;
     if ((mix(seed * 131 + i) % 1000) / 1000 >= rate) return plain;
     const glyphs = [...word].map((_, j) => GLYPHS[mix(seed + i * 17 + j) % GLYPHS.length] ?? '▓').join('');
     return { text: glyphs, original: word, glitched: true };

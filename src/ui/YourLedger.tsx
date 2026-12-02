@@ -1,19 +1,14 @@
 import type { ComponentChildren } from 'preact';
 import { useMemo, useRef, useState } from 'preact/hooks';
-import { analyze, EMPTY_INPUT, EXAMPLE_INPUT, type CardKind, type PromiseInput, type Proof } from '../ledger/analyze';
+import { analyze, EMPTY_INPUT, EXAMPLE_INPUT, type PromiseInput, type Proof } from '../ledger/analyze';
+import { useLocale } from './i18n';
 import { cls } from './kit';
+import type { Strings } from './strings';
 
-const KIND_LABEL: Readonly<Record<CardKind, string>> = {
-  reward: 'Reward',
-  timeline: 'Timeline',
-  condition: 'Condition',
-  proof: 'Proof',
-};
-
-const PROOFS: readonly { value: Proof; label: string }[] = [
-  { value: 'writing', label: 'In writing (email, document)' },
-  { value: 'chat', label: 'In a chat message' },
-  { value: 'verbal', label: 'Spoken only' },
+const proofs = (t: Strings): readonly { value: Proof; label: string }[] => [
+  { value: 'writing', label: t.proofWriting },
+  { value: 'chat', label: t.proofChat },
+  { value: 'verbal', label: t.proofVerbal },
 ];
 
 function Field({ id, label, children }: { id: string; label: string; children: ComponentChildren }) {
@@ -27,12 +22,13 @@ function Field({ id, label, children }: { id: string; label: string; children: C
 
 /** R8: check one real-life promise. Input lives in component state only: never stored, never sent. */
 export function YourLedger({ onBack }: { onBack: () => void }) {
+  const { t } = useLocale();
   const [input, setInput] = useState<PromiseInput>(EMPTY_INPUT);
   const [copied, setCopied] = useState(false);
   const emailRef = useRef<HTMLTextAreaElement>(null);
   const result = useMemo(() => analyze(input), [input]);
   const ready = input.what.trim() !== '';
-  const emailText = `Subject: ${result.email.subject}\n\n${result.email.body}`;
+  const emailText = `${t.emailSubject(result.email.subject)}\n\n${result.email.body}`;
 
   function update<K extends keyof PromiseInput>(key: K, value: PromiseInput[K]): void {
     setInput((current) => ({ ...current, [key]: value }));
@@ -57,66 +53,64 @@ export function YourLedger({ onBack }: { onBack: () => void }) {
   return (
     <div class="your-ledger">
       <header class="yl-head">
-        <p class="title-kicker">Outside the game</p>
-        <h1>Your Ledger</h1>
-        <p class="yl-sub">
-          Break one real promise into clauses before you count on it. Nothing you type is saved or sent.
-        </p>
+        <p class="title-kicker">{t.ylKicker}</p>
+        <h1>{t.yourLedger}</h1>
+        <p class="yl-sub">{t.ylSub}</p>
         <div class="yl-actions">
           <button type="button" class="btn ghost" onClick={onBack}>
-            ← Back
+            {t.back}
           </button>
           <button type="button" class="btn ghost" onClick={() => load(EXAMPLE_INPUT)}>
-            Try Crane's promise
+            {t.tryCrane}
           </button>
           <button type="button" class="btn ghost" onClick={() => load(EMPTY_INPUT)}>
-            Clear
+            {t.clear}
           </button>
         </div>
       </header>
 
       <div class="yl-grid">
         <form class="yl-form" autoComplete="off" onSubmit={(e) => e.preventDefault()}>
-          <Field id="yl-who" label="Who made the promise?">
+          <Field id="yl-who" label={t.whoLabel}>
             <input
               id="yl-who"
               type="text"
               value={input.who}
-              placeholder="Sam Lee, my manager"
+              placeholder={t.whoPlaceholder}
               onInput={(e) => update('who', e.currentTarget.value)}
             />
           </Field>
-          <Field id="yl-what" label="What did they promise?">
+          <Field id="yl-what" label={t.whatLabel}>
             <textarea
               id="yl-what"
               rows={3}
               value={input.what}
-              placeholder="A promotion to Senior Engineer"
+              placeholder={t.whatPlaceholder}
               onInput={(e) => update('what', e.currentTarget.value)}
             />
           </Field>
-          <Field id="yl-when" label="When will it happen?">
+          <Field id="yl-when" label={t.whenLabel}>
             <input
               id="yl-when"
               type="text"
               value={input.when}
-              placeholder="March 2027, or leave it empty"
+              placeholder={t.whenPlaceholder}
               onInput={(e) => update('when', e.currentTarget.value)}
             />
           </Field>
-          <Field id="yl-condition" label="On what condition?">
+          <Field id="yl-condition" label={t.conditionLabel}>
             <input
               id="yl-condition"
               type="text"
               value={input.condition}
-              placeholder="If I ship the new app by June"
+              placeholder={t.conditionPlaceholder}
               onInput={(e) => update('condition', e.currentTarget.value)}
             />
           </Field>
           <fieldset class="field">
-            <legend>How was it said?</legend>
+            <legend>{t.proofLegend}</legend>
             <div class="radio-row">
-              {PROOFS.map((option) => (
+              {proofs(t).map((option) => (
                 <label class="toggle" key={option.value}>
                   <input
                     type="radio"
@@ -136,7 +130,7 @@ export function YourLedger({ onBack }: { onBack: () => void }) {
               checked={input.witness}
               onChange={(e) => update('witness', e.currentTarget.checked)}
             />
-            Someone else heard it
+            {t.witness}
           </label>
           <label class="toggle">
             <input
@@ -144,25 +138,25 @@ export function YourLedger({ onBack }: { onBack: () => void }) {
               checked={input.asksSignature}
               onChange={(e) => update('asksSignature', e.currentTarget.checked)}
             />
-            They want me to sign something
+            {t.asksSignature}
           </label>
         </form>
 
         <section class="yl-result" aria-live="polite">
           {!ready ? (
-            <p class="hint">Type what was promised. The clauses show up here.</p>
+            <p class="hint">{t.ylHint}</p>
           ) : (
             <>
               <div class="yl-verdict">
-                <span class={`rating rating--${result.rating.toLowerCase()}`}>{result.rating.toUpperCase()}</span>
-                <span class="small">Risk score {result.score}</span>
+                <span class={`rating rating--${result.rating.toLowerCase()}`}>{t.rating[result.rating]}</span>
+                <span class="small">{t.riskScore(result.score)}</span>
               </div>
               <ul class="yl-cards">
                 {result.cards.map((card) => (
                   <li key={card.kind} class={cls('yl-card', { risky: !card.ok })}>
-                    <span class="clause-kind">{KIND_LABEL[card.kind]}</span>
+                    <span class="clause-kind">{t.cardKind[card.kind]}</span>
                     <span class="yl-card-text">{card.text}</span>
-                    <span class={cls('yl-mark', { risky: !card.ok })}>{card.ok ? 'OK' : 'RISK'}</span>
+                    <span class={cls('yl-mark', { risky: !card.ok })}>{card.ok ? t.ok : t.risk}</span>
                   </li>
                 ))}
               </ul>
@@ -178,19 +172,19 @@ export function YourLedger({ onBack }: { onBack: () => void }) {
               )}
               <div class="email">
                 <div class="email-head">
-                  <h2>Follow-up email</h2>
+                  <h2>{t.emailHeading}</h2>
                   <button type="button" class="btn primary" onClick={copy}>
-                    {copied ? 'Copied' : 'Copy email'}
+                    {copied ? t.copied : t.copyEmail}
                   </button>
                 </div>
                 <label class="sr-only" for="yl-email">
-                  Email draft
+                  {t.emailDraft}
                 </label>
                 <textarea id="yl-email" ref={emailRef} readOnly rows={14} value={emailText} />
               </div>
             </>
           )}
-          <p class="small">A thinking aid, not legal advice.</p>
+          <p class="small">{t.disclaimer}</p>
         </section>
       </div>
     </div>

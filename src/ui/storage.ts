@@ -1,8 +1,10 @@
 import type { EndingId } from '../engine/types';
+import { toLang, type Lang } from '../lang';
 
 export interface Settings {
   readonly sound: boolean;
   readonly reduceEffects: boolean;
+  readonly lang: Lang;
 }
 
 export interface Memory {
@@ -35,12 +37,23 @@ function write(key: string, value: unknown): void {
   }
 }
 
+/** `?lang=zh` or `?lang=en` in the address picks the language on load (R11.2). */
+export function langFromAddress(search: string): Lang | null {
+  return toLang(new URLSearchParams(search).get('lang'));
+}
+
 export function loadSettings(): Settings {
   const raw = read(SETTINGS_KEY);
-  return {
+  const stored: Settings = {
     sound: isRecord(raw) && typeof raw.sound === 'boolean' ? raw.sound : true,
     reduceEffects: isRecord(raw) && typeof raw.reduceEffects === 'boolean' ? raw.reduceEffects : false,
+    lang: (isRecord(raw) ? toLang(raw.lang) : null) ?? 'en',
   };
+  const fromAddress = typeof location === 'undefined' ? null : langFromAddress(location.search);
+  if (fromAddress === null || fromAddress === stored.lang) return stored;
+  const settings = { ...stored, lang: fromAddress };
+  saveSettings(settings);
+  return settings;
 }
 
 export const saveSettings = (settings: Settings): void => write(SETTINGS_KEY, settings);

@@ -1,20 +1,19 @@
 import { useState } from 'preact/hooks';
-import { story } from '../content/story';
 import { RULES } from '../engine/rules';
 import { proofFor } from '../engine/select';
 import type { Action, GameState } from '../engine/types';
+import { useLocale } from './i18n';
 import { cls, StampMark } from './kit';
 
-const docTitle = (docId: string): string => story.documents.find((d) => d.id === docId)?.title ?? '';
-const clauseText = (clauseId: string): string =>
-  story.promises.flatMap((p) => p.clauses).find((c) => c.id === clauseId)?.text ?? '';
-const evidenceLabel = (evidenceId: string): string => story.evidence.find((e) => e.id === evidenceId)?.label ?? '';
-
 export function Ledger({ state, dispatch }: { state: GameState; dispatch: (action: Action) => void }) {
+  const { story, t } = useLocale();
   const [clauseId, setClauseId] = useState<string | null>(null);
   const [evidenceId, setEvidenceId] = useState<string | null>(null);
   const clipped = story.evidence.filter((e) => state.clipped.includes(e.id));
   const used = new Set(Object.values(state.stamps));
+  const docTitle = (docId: string): string => story.documents.find((d) => d.id === docId)?.title ?? '';
+  const clauseText = (id: string): string => story.promises.flatMap((p) => p.clauses).find((c) => c.id === id)?.text ?? '';
+  const evidenceLabel = (id: string): string => story.evidence.find((e) => e.id === id)?.label ?? '';
 
   const pin = () => {
     if (!clauseId || !evidenceId) return;
@@ -25,12 +24,9 @@ export function Ledger({ state, dispatch }: { state: GameState; dispatch: (actio
 
   return (
     <div class="ledger">
-      <p class="ledger-intro">
-        PROMISE.EXE logged four promises from Ellis Crane and split them into clauses. Pick a clause, pick the evidence
-        that proves or breaks it, then pin it.
-      </p>
+      <p class="ledger-intro">{t.ledgerIntro}</p>
       <div class="ledger-grid">
-        <section class="promises" aria-label="Promises">
+        <section class="promises" aria-label={t.promises}>
           {story.promises.map((promise) => (
             <article class="promise" key={promise.id}>
               <header>
@@ -53,7 +49,7 @@ export function Ledger({ state, dispatch }: { state: GameState; dispatch: (actio
                         disabled={proof !== undefined}
                         onClick={() => setClauseId(selected ? null : clause.id)}
                       >
-                        <span class="clause-kind">{clause.kind}</span>
+                        <span class="clause-kind">{t.clauseKind[clause.kind]}</span>
                         <span class="clause-text">{clause.text}</span>
                         {proof && (
                           <span class="clause-proof">
@@ -70,15 +66,15 @@ export function Ledger({ state, dispatch }: { state: GameState; dispatch: (actio
           ))}
         </section>
 
-        <aside class="board" aria-label="Evidence board">
+        <aside class="board" aria-label={t.evidenceBoard}>
           <h3>
-            Evidence board{' '}
+            {t.evidenceBoard}{' '}
             <span class="count">
               {clipped.length}/{story.evidence.length}
             </span>
           </h3>
           {clipped.length === 0 ? (
-            <p class="hint">Open documents and click the faintly glowing lines. They land here.</p>
+            <p class="hint">{t.boardHint}</p>
           ) : (
             <ul class="chips">
               {clipped.map((evidence) => {
@@ -102,22 +98,19 @@ export function Ledger({ state, dispatch }: { state: GameState; dispatch: (actio
           <div class="pin-bar">
             <p class="pin-pair">
               <span class={cls('slot', { filled: clauseId !== null })}>
-                {clauseId ? clauseText(clauseId) : 'Pick a clause'}
+                {clauseId ? clauseText(clauseId) : t.pickClause}
               </span>
               <span class="pin-arrow" aria-hidden="true">
                 ⟵
               </span>
               <span class={cls('slot', { filled: evidenceId !== null })}>
-                {evidenceId ? evidenceLabel(evidenceId) : 'Pick evidence'}
+                {evidenceId ? evidenceLabel(evidenceId) : t.pickEvidence}
               </span>
             </p>
             <button type="button" class="btn primary" disabled={!clauseId || !evidenceId} onClick={pin}>
-              Pin evidence · {RULES.pinMinutes} min
+              {t.pin(RULES.pinMinutes)}
             </button>
-            <p class="small">
-              A wrong pin costs {RULES.wrongPinMinutes} minutes and raises dread. The same wrong pair is never charged
-              twice.
-            </p>
+            <p class="small">{t.wrongPinNote(RULES.wrongPinMinutes)}</p>
           </div>
         </aside>
       </div>
