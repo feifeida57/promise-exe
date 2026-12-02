@@ -196,7 +196,7 @@ export const story: Story = {
       title: 'Priya Nair',
       from: 'Priya Nair',
       meta: '私信',
-      status: '在线 · 401 天',
+      status: '在线 · 1,096 天',
       body: [
         {
           kind: 'msg',
@@ -301,9 +301,9 @@ export const story: Story = {
           kind: 'table',
           head: ['日期', '刷卡离开'],
           rows: [
-            ['9月28日', '01:12'],
-            ['9月29日', '01:48'],
-            ['9月30日', '02:14'],
+            ['9月30日', '01:12'],
+            ['10月1日', '01:48'],
+            ['10月2日', '02:14'],
             ['…', '…'],
             ['11月29日', '00:57'],
           ],

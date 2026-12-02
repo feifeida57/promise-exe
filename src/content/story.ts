@@ -196,7 +196,7 @@ export const story: Story = {
       title: 'Priya Nair',
       from: 'Priya Nair',
       meta: 'Direct message',
-      status: 'Online · 401 days',
+      status: 'Online · 1,096 days',
       body: [
         {
           kind: 'msg',
@@ -305,9 +305,9 @@ export const story: Story = {
           kind: 'table',
           head: ['Night', 'Badge out'],
           rows: [
-            ['Sep 28', '1:12 AM'],
-            ['Sep 29', '1:48 AM'],
-            ['Sep 30', '2:14 AM'],
+            ['Sep 30', '1:12 AM'],
+            ['Oct 1', '1:48 AM'],
+            ['Oct 2', '2:14 AM'],
             ['…', '…'],
             ['Nov 29', '12:57 AM'],
           ],
