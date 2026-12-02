@@ -1,12 +1,27 @@
 import { describe, expect, it } from 'vitest';
-import { story } from '../src/content/story';
 import { RULES } from '../src/engine/rules';
-import type { Action } from '../src/engine/types';
-import { allClauses, partsOf, play, textOf } from './helpers';
+import type { Action, Story } from '../src/engine/types';
+import type { Lang } from '../src/lang';
+import { allClauses, partsOf, play, stories, textOf } from './helpers';
 
-const clauses = allClauses();
+/** A document's length: English counts words, Chinese counts CJK characters plus Latin or digit words. */
+const LIMITS: Readonly<Record<Lang, { readonly max: number; readonly size: (text: string) => number }>> = {
+  en: { max: 120, size: (text) => text.split(/\s+/).filter(Boolean).length },
+  zh: {
+    max: 260,
+    size: (text) => (text.match(/\p{Script=Han}/gu)?.length ?? 0) + (text.match(/[A-Za-z0-9]+/g)?.length ?? 0),
+  },
+};
 
-describe('story integrity', () => {
+/** The word a password clue uses in each language. */
+const PASSWORD_WORD: Readonly<Record<Lang, string>> = { en: 'password', zh: '密码' };
+
+/** A meta line must not state the lock, in either language. */
+const LOCK_WORD: Readonly<Record<Lang, RegExp>> = { en: /lock/i, zh: /lock|锁/i };
+
+describe.each(stories)('story integrity (%s)', (lang: Lang, story: Story) => {
+  const clauses = allClauses(story);
+
   it('has the planned size (R2.1, R3.1, R5.1, R6.3)', () => {
     expect(story.documents).toHaveLength(18);
     expect(story.promises).toHaveLength(4);
@@ -68,7 +83,7 @@ describe('story integrity', () => {
   it('hides the password clue in readable documents, not behind the lock (R2.5)', () => {
     const readable = story.documents.filter((d) => !d.locked).map(textOf).join(' ').toLowerCase();
     expect(readable).toContain(story.password);
-    expect(readable).toContain('password');
+    expect(readable).toContain(PASSWORD_WORD[lang]);
     expect(story.documents.filter((d) => d.locked)).toHaveLength(1);
   });
 
@@ -83,21 +98,19 @@ describe('story integrity', () => {
     );
     const clips = story.evidence.map((e): Action => ({ type: 'clip', evidenceId: e.id }));
     const pins = clauses.map((c): Action => ({ type: 'pin', clauseId: c.id, evidenceId: c.proofs[0]?.evidence ?? '' }));
-    const state = play([...opens, ...clips, ...pins]);
+    const state = play([...opens, ...clips, ...pins], undefined, story);
     expect(state.phase).toBe('investigate');
     expect(Object.keys(state.stamps)).toHaveLength(clauses.length);
     expect(state.minute).toBeLessThanOrEqual(45);
   });
 
-  it('keeps each document under 120 words', () => {
-    for (const doc of story.documents) {
-      const words = textOf(doc).split(/\s+/).filter(Boolean).length;
-      expect(words, doc.id).toBeLessThan(120);
-    }
+  it(`keeps each document under ${LIMITS[lang].max} ${lang === 'zh' ? 'characters' : 'words'}`, () => {
+    const { max, size } = LIMITS[lang];
+    for (const doc of story.documents) expect(size(textOf(doc)), doc.id).toBeLessThan(max);
   });
 
   it('never writes a lock state into a meta line, because unlocking changes it', () => {
-    for (const doc of story.documents) expect(doc.meta, doc.id).not.toMatch(/lock/i);
+    for (const doc of story.documents) expect(doc.meta, doc.id).not.toMatch(LOCK_WORD[lang]);
   });
 
   it('schedules story events inside the night', () => {

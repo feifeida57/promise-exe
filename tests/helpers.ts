@@ -1,6 +1,14 @@
 import { story } from '../src/content/story';
+import { story as storyZh } from '../src/content/story.zh';
 import { createRun, step } from '../src/engine/step';
 import type { Action, Clause, GameState, Part, RunMemory, Story, StoryDocument } from '../src/engine/types';
+import type { Lang } from '../src/lang';
+
+/** Both languages, for `describe.each`: the same checks must hold for each story. */
+export const stories: readonly (readonly [lang: Lang, source: Story])[] = [
+  ['en', story],
+  ['zh', storyZh],
+];
 
 export function play(actions: readonly Action[], memory?: RunMemory, source: Story = story): GameState {
   let state = createRun(memory);
