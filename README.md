@@ -4,7 +4,7 @@
 
 A workplace horror puzzle for **Kiroween 2026** (Costume Contest). It is 11:00 PM on floor 13 of Hollowmere. At midnight your director, Ellis Crane, wants you in Room 13B with a pen. You have one hour to read the office, prove which of his promises were lies, and decide what to do with that pen.
 
-**Play:** https://feifeida57.github.io/promise-exe/ (desktop browser, about 10 minutes, no sign-up, works offline once loaded)
+**Play:** https://feifeida57.github.io/promise-exe/ (desktop browser, about 10 minutes, no sign-up, works offline once loaded). English or 简体中文: pick on the title screen, or add `?lang=zh` to the address.
 
 ## How it plays
 
@@ -17,6 +17,8 @@ A workplace horror puzzle for **Kiroween 2026** (Costume Contest). It is 11:00 P
 Dread is both the horror and the rules. As it rises, the OS turns red, text decays, the window shakes, the office hum drifts out of tune, a heartbeat starts, opening files gets slower, and at panic you are no longer alone in the reflection of your screen. At 100, your hand signs for you. "Reduce effects" (or your system's reduced-motion setting) turns off flicker, shake and flashes.
 
 Three former colleagues are still "online" tonight. They are not quite who they were. Play again, and they remember what you did last night.
+
+Crane wears a real Noh mask, a 14th to 16th century piece from The Met's public-domain collection; everything around it is drawn in code. Noh masks seem to change expression as the head tilts. His tips down when you corner him.
 
 ## Your Ledger
 

@@ -1,11 +1,12 @@
 # Assets, dependencies and prior work
 
-PROMISE.EXE ships no image, audio, font or video files.
+PROMISE.EXE ships one image file and no audio, font or video files.
 
 | Asset | Source | License |
 |---|---|---|
-| Story, characters, all game text | Written for this project during the Kiroween 2026 submission period | MIT (this repository) |
-| Room 13B scene, Ellis Crane's silhouette, icons, stamps | Drawn in code (SVG and CSS) in `src/ui/` and `src/styles/` | MIT (this repository) |
+| Story, characters, all game text (English and Chinese) | Written for this project during the Kiroween 2026 submission period | MIT (this repository) |
+| Ellis Crane's mask, `src/assets/noh-mask.png` | Noh mask, Japan, Nanbokuchō to Muromachi period (1336–1573), lacquered wood. The Metropolitan Museum of Art, Rogers Fund, 1917, accession 17.175.58 ([object page](https://www.metmuseum.org/art/collection/search/60220)). For this game the photo was cut from its backdrop and scaled to 300×530. | Public domain: The Met Open Access, CC0 (the Met API marks the object `isPublicDomain: true`) |
+| Room 13B scene, the rest of Ellis Crane, icons, stamps | Drawn in code (SVG and CSS) in `src/ui/` and `src/styles/` | MIT (this repository) |
 | Sound | Synthesized at runtime with WebAudio in `src/audio/synth.ts` | MIT (this repository) |
 | Noise texture | SVG `feTurbulence` filter inlined in `src/styles/app.css` | MIT (this repository) |
 | Fonts | The player's own system UI and monospace fonts; none are bundled | n/a |

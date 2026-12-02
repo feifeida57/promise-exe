@@ -1023,6 +1023,7 @@ button:disabled {
   height: 100%;
 }
 .scene-window,
+.scene-crane,
 .scene-desk {
   color: var(--room-light);
 }
@@ -1078,12 +1079,34 @@ button:disabled {
   filter: drop-shadow(0 0 2px color-mix(in srgb, var(--room-light) 35%, transparent))
     drop-shadow(0 0 14px color-mix(in srgb, var(--room-light) 16%, transparent));
 }
-/* Not flat black: the room's own light reaches his head and shoulders a little. */
+/* Not flat black: the room's own light reaches his shoulders a little. */
 .scene-crane .body-top {
   stop-color: color-mix(in srgb, var(--room-light) 5%, #0c0d10);
 }
 .scene-crane .body-low {
   stop-color: #040405;
+}
+/* A Noh mask seems to change its expression as the head tilts: tipped down, it clouds over. His mask
+   tips down when you corner him, and further when a counter lands. */
+.crane-mask {
+  transform-box: fill-box;
+  transform-origin: 50% 35%;
+  transition: transform 1.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.crane-mask .mask-shade {
+  transition: opacity 1.4s ease;
+}
+.scene--tense .crane-mask {
+  transform: translateY(1%) scaleY(0.985);
+}
+.scene--tense .mask-shade {
+  opacity: 0.85;
+}
+.scene--cracked .crane-mask {
+  transform: translateY(2%) scaleY(0.965);
+}
+.scene--cracked .mask-shade {
+  opacity: 1;
 }
 :root[data-effects='reduced'] .scene > .scene-flash,
 :root[data-effects='reduced'] .crane-speak,

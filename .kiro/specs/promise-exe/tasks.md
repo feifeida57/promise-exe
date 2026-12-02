@@ -21,5 +21,5 @@ Tick a task only after its tests pass. Requirement ids in brackets.
 - [x] 17. Independent playtest by a fresh Kiro subagent; fix findings (`docs/playtest-1.md`: 12 of 13 findings fixed, each new e2e check failed on the old build first; 49 unit tests, 37 e2e checks)
 - [ ] 18. README, Kiro usage write-up, `ASSETS.md`, video, Devpost text
 - [x] 19. Art pass after review: Crane becomes a silhouette against the blinds of Room 13B; the panic face becomes a reflection in the screen (design.md "Art direction"; `npm run e2e` checks both)
-- [ ] 20. Mask pass: the entrant picked option D of four rendered mask drafts. Crane wears a real Noh mask (public-domain photo from The Met); its pale face shows in the screen reflection at panic [design.md "Art direction"]
+- [x] 20. Mask pass: the entrant picked option D of four rendered mask drafts. Crane wears a real Noh mask (public-domain photo from The Met); its pale face shows in the screen reflection at panic [design.md "Art direction"] (`npm run e2e`: 41 checks, 5 new for the mask)
 - [ ] 21. Chinese version: language switch, Chinese story with the same skeleton, Chinese UI strings, Chinese Your Ledger rules [R11]

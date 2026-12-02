@@ -93,6 +93,26 @@ const contrastOf = (selector) =>
     return Math.round(((hi + 0.05) / (lo + 0.05)) * 10) / 10;
   }, selector);
 const talkTop = () => page.evaluate(() => Math.round(document.querySelector('.talk-top').getBoundingClientRect().top));
+// An SVG <image> has no load state of its own: decode the same file in an <img>.
+const imageLoads = (selector) =>
+  page.evaluate(async (s) => {
+    const el = document.querySelector(s);
+    if (!el) return false;
+    const img = new Image();
+    img.src = new URL(el.getAttribute('href') ?? '', document.baseURI).href;
+    try {
+      await img.decode();
+      return img.naturalWidth > 0;
+    } catch {
+      return false;
+    }
+  }, selector);
+// Vertical scale of an element's current transform (1 when it has none).
+const scaleYOf = (selector) =>
+  page.evaluate((s) => {
+    const t = getComputedStyle(document.querySelector(s)).transform;
+    return t === 'none' ? 1 : new DOMMatrix(t).d;
+  }, selector);
 const openApp = (name) => click(`css=.dock-btn:has-text("${name}")`);
 const read = async (app, docTitle, clipText) => {
   await openApp(app);
@@ -197,10 +217,15 @@ try {
   await goToRoom();
   check(
     await page.evaluate(
-      () => document.querySelector('.scene .scene-crane path') !== null && document.querySelector('.scene-paper') === null,
+      () =>
+        document.querySelector('.scene .scene-crane path') !== null &&
+        document.querySelector('.scene .crane-mask image') !== null &&
+        document.querySelector('.scene-paper') === null,
     ),
-    'meeting: Crane is a silhouette against the blinds, no agreement on the desk yet',
+    'meeting: Crane sits against the blinds in his Noh mask, no agreement on the desk yet',
   );
+  check(await imageLoads('.scene .crane-mask image'), 'meeting: the mask photo loads from the build');
+  check((await scaleYOf('.scene .crane-mask')) === 1, 'meeting: at first the mask faces you level');
   check(
     (await page.evaluate(() => document.querySelectorAll('.toast').length)) === 0,
     'meeting: notices from the Ledger are cleared when you walk in early',
@@ -216,6 +241,10 @@ try {
   ].entries()) {
     await page.waitForSelector(`text=${i + 1} / 5`, { timeout: 8000 });
     await click(`css=.card:has-text("${card}")`, 'Present a card');
+    if (i === 0) {
+      await page.waitForTimeout(1600); // the tilt eases in over 1.4 s
+      check((await scaleYOf('.scene--cracked .crane-mask')) < 0.98, 'meeting: a counter that lands tips his mask down');
+    }
   }
   await page.waitForSelector('css=.final');
   const finalTop = await talkTop();
@@ -313,6 +342,7 @@ try {
       (await animationOf('.reflection--panic .reflection-glare')) === 'reflect-surge',
     'panic: someone stands in the reflection, and it surges now and then',
   );
+  check(await imageLoads('.reflection--panic .reflection-face image'), 'panic: his pale mask shows in the reflection');
   await shot('12-band-panic');
   await openApp('Ledger');
   const waitingPin = await contrastOf('.pin-bar .btn');
