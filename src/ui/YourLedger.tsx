@@ -1,6 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import { useMemo, useRef, useState } from 'preact/hooks';
-import { analyze, EMPTY_INPUT, EXAMPLE_INPUT, type PromiseInput, type Proof } from '../ledger/analyze';
+import { analyze, EMPTY_INPUT, exampleInput, type PromiseInput, type Proof } from '../ledger/analyze';
 import { useLocale } from './i18n';
 import { cls } from './kit';
 import type { Strings } from './strings';
@@ -22,11 +22,11 @@ function Field({ id, label, children }: { id: string; label: string; children: C
 
 /** R8: check one real-life promise. Input lives in component state only: never stored, never sent. */
 export function YourLedger({ onBack }: { onBack: () => void }) {
-  const { t } = useLocale();
+  const { lang, t } = useLocale();
   const [input, setInput] = useState<PromiseInput>(EMPTY_INPUT);
   const [copied, setCopied] = useState(false);
   const emailRef = useRef<HTMLTextAreaElement>(null);
-  const result = useMemo(() => analyze(input), [input]);
+  const result = useMemo(() => analyze(input, lang), [input, lang]);
   const ready = input.what.trim() !== '';
   const emailText = `${t.emailSubject(result.email.subject)}\n\n${result.email.body}`;
 
@@ -60,7 +60,7 @@ export function YourLedger({ onBack }: { onBack: () => void }) {
           <button type="button" class="btn ghost" onClick={onBack}>
             {t.back}
           </button>
-          <button type="button" class="btn ghost" onClick={() => load(EXAMPLE_INPUT)}>
+          <button type="button" class="btn ghost" onClick={() => load(exampleInput(lang))}>
             {t.tryCrane}
           </button>
           <button type="button" class="btn ghost" onClick={() => load(EMPTY_INPUT)}>

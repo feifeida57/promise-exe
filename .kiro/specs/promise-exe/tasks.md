@@ -22,4 +22,4 @@ Tick a task only after its tests pass. Requirement ids in brackets.
 - [ ] 18. README, Kiro usage write-up, `ASSETS.md`, video, Devpost text
 - [x] 19. Art pass after review: Crane becomes a silhouette against the blinds of Room 13B; the panic face becomes a reflection in the screen (design.md "Art direction"; `npm run e2e` checks both)
 - [x] 20. Mask pass: the entrant picked option D of four rendered mask drafts. Crane wears a real Noh mask (public-domain photo from The Met); its pale face shows in the screen reflection at panic [design.md "Art direction"] (`npm run e2e`: 41 checks, 5 new for the mask)
-- [ ] 21. Chinese version: language switch, Chinese story with the same skeleton, Chinese UI strings, Chinese Your Ledger rules [R11]
+- [x] 21. Chinese version: language switch, Chinese story with the same skeleton, Chinese UI strings, Chinese Your Ledger rules [R11] (101 unit tests; `npm run e2e`: 47 checks, the Chinese pass opens `?lang=zh`, plays into the meeting, runs Your Ledger and finds no leftover English)

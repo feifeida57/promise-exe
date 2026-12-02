@@ -1,4 +1,4 @@
-PROMISE.EXE e2e (Ego Lite) 2026-12-02T12:29:03.137Z
+PROMISE.EXE e2e (Ego Lite) 2026-12-02T13:00:35.493Z
 ok   R1.3 the OS reduced-motion setting turns effects off
 ok   effects are full by default
 ok   R1.1 the sound toggle switches off
@@ -37,7 +37,13 @@ ok   R1.3 reduce effects: no flicker or shake at the dread band ({"root":{"dread
 ok   reduce effects: ending text shows at once
 ok   ending EXIT INTERVIEW
 ok   gallery shows 3 of 4 endings
+ok   R11.2 ?lang=zh opens the title screen in Chinese (zh-CN, 中文, 开始第 4 夜)
+ok   R11.4 no English is left on the Chinese title screen ()
+ok   R11.5 Your Ledger reads the example and drafts the email in Chinese (存疑; )
+ok   R11.3 the desktop, its mail and its clock are Chinese
+ok   R11.4 no English is left on the Chinese desktop ()
+ok   R11.4 the meeting is Chinese ()
 ok   R9.1 G08 no request leaves the local server ([])
 ok   no page errors (0) 
-ok   R10.4 the audio engine starts after the first click (running: true, nodes: 12)
+ok   R10.4 the audio engine starts after the first click (running: true, nodes: 24)
 E2E PASS

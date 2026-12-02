@@ -12,6 +12,7 @@ export const LANG_NAME: Readonly<Record<Lang, string>> = { en: 'English', zh: '�
 export const en = {
   docTitle: 'PROMISE.EXE',
   smallScreen: 'PROMISE.EXE is built for a desktop browser, 1280×720 or larger.',
+  sceneLabel: 'Ellis Crane in a pale Noh mask, seated against the lit blinds of Room 13B',
 
   // Title
   titleKicker: 'Hollowmere Workplace OS · night shift',
@@ -210,6 +211,7 @@ export type Strings = typeof en;
 export const zh: Strings = {
   docTitle: 'PROMISE.EXE · 职场恐怖解谜',
   smallScreen: 'PROMISE.EXE 需要在电脑浏览器上玩，窗口至少 1280×720。',
+  sceneLabel: 'Ellis Crane 戴着一张苍白的能面，坐在 13B 会议室亮着的百叶窗前',
 
   titleKicker: 'Hollowmere 办公系统 · 夜班',
   tagline: '老板给你的承诺，系统全都留了底。',

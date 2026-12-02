@@ -1,5 +1,6 @@
 import nohMask from '../assets/noh-mask.png';
 import type { DreadBand } from '../engine/select';
+import { useLocale } from './i18n';
 
 /**
  * Ellis Crane wears a real Noh mask: Japan, 1336 to 1573, The Met, public domain (ASSETS.md). It is the
@@ -364,12 +365,9 @@ interface SceneProps {
 }
 
 export function RoomScene({ mood, beat, paper }: SceneProps) {
+  const { t } = useLocale();
   return (
-    <div
-      class={`scene scene--${mood}`}
-      role="img"
-      aria-label="Ellis Crane in a pale Noh mask, seated against the lit blinds of Room 13B"
-    >
+    <div class={`scene scene--${mood}`} role="img" aria-label={t.sceneLabel}>
       <Blinds />
       <div class="scene-flash" key={`flash-${beat}`} aria-hidden="true" />
       <div class="crane-pose" aria-hidden="true">

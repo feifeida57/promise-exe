@@ -114,6 +114,15 @@ const scaleYOf = (selector) =>
     return t === 'none' ? 1 : new DOMMatrix(t).d;
   }, selector);
 const openApp = (name) => click(`css=.dock-btn:has-text("${name}")`);
+// R11.4: Latin words left on a Chinese screen, apart from names, the logo, the product, file names,
+// the password and acronyms that Chinese offices write in Latin letters. Case is ignored, since CSS
+// shows some names in capitals.
+const KEPT_LATIN = ['promise.exe', 'promise_exe.log', 'hollowmere', 'ellis', 'crane', 'dana', 'okafor', 'priya', 'nair', 'tom', 'becker', 'atlas', 'family', '.sheet', '.doc', '.csv', '.pdf', 'english'];
+const englishLeft = (text) => {
+  let rest = text.toLowerCase();
+  for (const word of KEPT_LATIN) rest = rest.split(word).join(' ');
+  return [...new Set(rest.match(/[a-z]{3,}/g) ?? [])];
+};
 const read = async (app, docTitle, clipText) => {
   await openApp(app);
   await click(`css=.doc-item:has-text("${docTitle}")`);
@@ -404,6 +413,56 @@ try {
   check((await bodyText()).includes('EXIT INTERVIEW'), 'ending EXIT INTERVIEW');
   check((await page.evaluate(() => document.querySelectorAll('.gallery-item.is-found').length)) === 3, 'gallery shows 3 of 4 endings');
   await shot('15-ending-exit-reduced');
+
+  // R11: the same game in Chinese, picked from the address bar.
+  await page.goto(`${base}?lang=zh`, { timeout: 30000 });
+  await page.waitForSelector('css=.title-screen');
+  const zhTitle = await page.evaluate(() => ({
+    lang: document.documentElement.lang,
+    pressed: document.querySelector('.title-screen [aria-pressed="true"]')?.textContent ?? '',
+    begin: document.querySelector('.title-actions .btn.primary')?.textContent ?? '',
+    text: document.body.innerText,
+  }));
+  check(
+    zhTitle.lang === 'zh-CN' && zhTitle.pressed === '中文' && zhTitle.begin.startsWith('开始'),
+    `R11.2 ?lang=zh opens the title screen in Chinese (${zhTitle.lang}, ${zhTitle.pressed}, ${zhTitle.begin})`,
+  );
+  const titleLeft = englishLeft(zhTitle.text);
+  check(titleLeft.length === 0, `R11.4 no English is left on the Chinese title screen (${titleLeft.join(', ')})`);
+  await shot('16-zh-title');
+  await click('css=.btn:has-text("你的账本")', 'Open Your Ledger in Chinese');
+  await page.waitForSelector('css=.your-ledger');
+  await click('css=.btn:has-text("试试 Crane 的承诺")', 'Load the Chinese example');
+  const zhLedger = await page.evaluate(() => ({
+    rating: document.querySelector('.rating')?.textContent ?? '',
+    email: [...document.querySelectorAll('.your-ledger textarea')].map((t) => t.value).join('\n'),
+    text: document.body.innerText,
+  }));
+  const ledgerLeft = englishLeft(`${zhLedger.text}\n${zhLedger.email}`);
+  check(
+    zhLedger.rating === '存疑' && zhLedger.email.includes('确认') && ledgerLeft.length === 0,
+    `R11.5 Your Ledger reads the example and drafts the email in Chinese (${zhLedger.rating}; ${ledgerLeft.join(', ')})`,
+  );
+  await shot('19-zh-your-ledger');
+  await click('css=.btn:has-text("返回")');
+  await page.waitForSelector('css=.title-screen');
+  await click('css=.title-actions .btn.primary', 'Begin the shift in Chinese');
+  await read('邮件', 'Atlas 1.0 已上线');
+  const zhDesk = await bodyText();
+  check(zhDesk.includes('上线日期：9月27日') && /\b23:\d\d\b/.test(zhDesk), 'R11.3 the desktop, its mail and its clock are Chinese');
+  const deskLeft = englishLeft(zhDesk);
+  check(deskLeft.length === 0, `R11.4 no English is left on the Chinese desktop (${deskLeft.join(', ')})`);
+  await shot('17-zh-desktop');
+  await click('css=.topbar-actions .btn:has-text("13B")');
+  await click('css=.topbar-actions .btn:has-text("再点一次")', 'Go to the meeting');
+  await page.waitForSelector('css=.meeting');
+  const zhMeet = await page.evaluate(() => ({
+    text: document.body.innerText,
+    label: document.querySelector('.scene')?.getAttribute('aria-label') ?? '',
+  }));
+  const meetLeft = englishLeft(zhMeet.text);
+  check(zhMeet.label.includes('能面') && meetLeft.length === 0, `R11.4 the meeting is Chinese (${meetLeft.join(', ')})`);
+  await shot('18-zh-meeting');
 
   const foreign = await page.evaluate(
     (origin) => performance.getEntriesByType('resource').map((e) => e.name).filter((name) => !name.startsWith(origin)),
