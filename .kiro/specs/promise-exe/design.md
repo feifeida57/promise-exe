@@ -84,6 +84,17 @@ Properties (`tests/yourLedger.property.test.ts`):
 - **L3 Email quotes the promise**: the draft always asks for written confirmation and contains the promise text.
 - **L4 Consistent flags**: flag ids are unique; "no date" and "vague date" never both appear; "no witness" implies "spoken only"; the same input gives the same result.
 
+## Languages (R11)
+
+- `src/lang.ts`: `Lang = 'en' | 'zh'`. English is the default and the contest language.
+- `src/content/story.zh.ts` holds the Chinese `Story`. `tests/story.zh.test.ts` checks that it has the same skeleton as the English story (every id, link, kind, voice, stamp, minute, dread value, leverage, variant key and the password are equal, and every block has the same parts in the same places; only text differs), and runs the same integrity checks. A Chinese document stays under 260 characters, the counterpart of 120 English words.
+- `src/ui/strings.ts` holds one table of UI strings per language. The Chinese table has the English table's type, so a missing string fails the type check.
+- A Preact context gives every screen `{ lang, story, t }`. The language changes only on the title screen and is saved with the settings in `src/ui/storage.ts`; `?lang=` in the address wins on load.
+- Chinese has no spaces, so text decay at high dread works on 2-character chunks.
+- No web fonts: Chinese uses the system's own fonts (PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC).
+- Clock: English shows "11:42 PM", Chinese shows "23:42", in the UI and in the story alike.
+- Your Ledger: `analyze(input, lang)` uses Chinese word lists for dates (月, 日, 号, 周一 to 周日, 星期, 今天, 明天), vague conditions and soft words, and drafts the email in Chinese. L1 to L4 hold in both languages.
+
 ## Art direction (`src/ui/Crane.tsx`)
 
 Changed after review on 2026-12-01: the first build drew Crane as a cartoon face (glowing eyes, painted smile, big red tie), and it read as cheap.

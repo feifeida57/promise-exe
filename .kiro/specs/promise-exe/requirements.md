@@ -19,7 +19,7 @@ Source: PRD v0.2 (2026-11-30), approved by the entrant in the Kiro Crew chat. Ca
 
 As a player, I want a clear title screen, so that I can start, learn the rules and set sound and effects.
 
-1. WHEN the page loads THE SYSTEM SHALL show the title, a content note, "Begin shift", "How to play", a sound toggle and a "Reduce effects" toggle.
+1. WHEN the page loads THE SYSTEM SHALL show the title, a content note, "Begin shift", "How to play", a sound toggle, a "Reduce effects" toggle and a language switch (R11).
 2. WHEN the player begins a shift THE SYSTEM SHALL start a run at 11:00 PM with dread 0 and show the desktop.
 3. WHILE "Reduce effects" is on, or the OS requests reduced motion, THE SYSTEM SHALL not flicker, shake or flash.
 4. THE SYSTEM SHALL keep settings in local storage only.
@@ -94,4 +94,17 @@ As a player, I want to split each promise into clauses and prove or break each c
 
 1. THE SYSTEM SHALL run as static files and make no network request after load.
 2. THE SYSTEM SHALL be operable by keyboard; stamps SHALL carry text, not color alone.
-3. All game text SHALL be English and fictional.
+3. All game text SHALL be fictional. English is the default language (R11).
+
+## R11 Languages (P1)
+
+Added 2026-12-02 at the entrant's request: they play in Chinese. Japanese is deferred.
+
+As a player who reads Chinese better than English, I want the whole game in Simplified Chinese, so that I can play it.
+
+1. THE SYSTEM SHALL offer English and Simplified Chinese (中文) on the title screen. English is the default.
+2. WHEN the player picks a language THE SYSTEM SHALL keep it in local storage. `?lang=zh` or `?lang=en` in the address SHALL also pick it.
+3. Both languages SHALL tell the same story under the same rules: every document, evidence line, clause, card, meeting line, event and ending exists in both, with the same ids, links, numbers and password. Only the words differ.
+4. THE SYSTEM SHALL show every visible word in the chosen language. Names stay in Latin letters: Ellis Crane and the other people, Hollowmere, and the PROMISE.EXE logo.
+5. Your Ledger SHALL read a promise written in the chosen language and draft its email in that language.
+6. The language SHALL change only on the title screen, so one run never mixes languages.
