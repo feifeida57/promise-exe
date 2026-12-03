@@ -51,6 +51,11 @@ const shot = async (name) => {
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${SHOTS}/${name}.png` });
 };
+// Ending lines fade in one by one (the last starts 3.3 s in); wait for them before a screenshot.
+const endingShot = async (name) => {
+  await page.waitForTimeout(4000);
+  await shot(name);
+};
 const click = async (selector, label) => {
   await page.waitForSelector(selector, { timeout: 10000 });
   await page.click(selector, label ? { label } : undefined);
@@ -270,7 +275,7 @@ try {
   check(harvest === 'Harvest', `R5.3 following the script ends in Harvest (${harvest})`);
   check(overflows.length === 0, `R3.1 on every day the choices and red flags fit, nothing hidden (${overflows.join(' | ')})`);
   check((await bodyText()).includes('$223,900'), 'R5.3 the ending says what Mark lost');
-  await shot('07-ending-harvest');
+  await endingShot('07-ending-harvest');
   await click('css=.ending-card .btn.primary', 'What really happens');
   await page.waitForSelector('css=.debrief');
   const debrief = await page.evaluate(() => ({
@@ -304,7 +309,7 @@ try {
   const hangup = await ending();
   check(hangup === 'Hang Up', `R5.1 hints that land while he is away end in Hang Up (${hangup})`);
   check((await bodyText()).includes('He kept every dollar'), 'R5.4 nothing lost: Hang Up uses its full lines');
-  await shot('10-ending-hangup');
+  await endingShot('10-ending-hangup');
   await click('css=.ending-card .btn.primary', 'What really happens');
   await page.waitForSelector('css=.debrief');
   check((await page.evaluate(() => document.querySelectorAll('.flag-card--seen').length)) === 6, 'R6.1 a run that stops at day 6 has seen 6 red flags');
@@ -330,7 +335,7 @@ try {
   await answer('warn', 300); // d4: behind you
   const caught = await ending();
   check(caught === 'Building C', `R5.2 warnings while he stands behind you end in Building C (${caught})`);
-  await shot('12-ending-caught');
+  await endingShot('12-ending-caught');
   await click('css=.ending-card .btn.primary', 'What really happens');
   await page.waitForSelector('css=.debrief');
   await click('css=.debrief-actions .btn.ghost', 'Back to the title');
