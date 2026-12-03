@@ -1,48 +1,46 @@
-import { useState } from 'preact/hooks';
 import { LANGS } from '../lang';
 import { HTML_LANG, useLocale } from './i18n';
-import type { Memory, Settings } from './storage';
+import type { Settings } from './storage';
 import { LANG_NAME } from './strings';
 
 interface Props {
-  memory: Memory;
   settings: Settings;
-  onStart: () => void;
+  onPlay: () => void;
+  onCheck: () => void;
   onSettings: (settings: Settings) => void;
-  onYourLedger: () => void;
 }
 
-export function Title({ memory, settings, onStart, onSettings, onYourLedger }: Props) {
-  const [help, setHelp] = useState(false);
-  const { story, t } = useLocale();
+/** R1: title, chapters, the checker, settings and the language switch. */
+export function Title({ settings, onPlay, onCheck, onSettings }: Props) {
+  const { chapter, t } = useLocale();
   return (
-    <div class="title-screen">
+    <main class="title-screen">
       <div class="title-card">
-        <p class="title-kicker">{t.titleKicker}</p>
+        <p class="title-kicker">{t.kicker}</p>
         <h1 class="title-logo glitch-text" data-text="PROMISE.EXE">
           PROMISE.EXE
         </h1>
         <p class="tagline">{t.tagline}</p>
-        <div class="title-actions">
-          <button type="button" class="btn primary big" onClick={onStart}>
-            {memory.night > 1 ? t.beginNight(memory.night) : t.beginShift}
+
+        <section class="chapter-list" aria-label={t.chapters}>
+          <button type="button" class="chapter chapter--open" onClick={onPlay}>
+            <span class="chapter-name">{chapter.title}</span>
+            <span class="chapter-play">{t.play} ▸</span>
           </button>
-          <button type="button" class="btn ghost" aria-expanded={help} onClick={() => setHelp(!help)}>
-            {t.howToPlay}
-          </button>
-          {memory.found.length > 0 && (
-            <button type="button" class="btn ghost" onClick={onYourLedger}>
-              {t.yourLedger}
-            </button>
-          )}
-        </div>
-        {help && (
-          <ol class="howto">
-            {t.howTo.map((line) => (
-              <li key={line}>{line}</li>
-            ))}
-          </ol>
-        )}
+          {chapter.teasers.map((teaser) => (
+            <div key={teaser.id} class="chapter chapter--locked" aria-disabled="true">
+              <span class="chapter-name">{teaser.title}</span>
+              <span class="chapter-blurb">{teaser.blurb}</span>
+              <span class="chapter-lock">🔒 {t.locked}</span>
+            </div>
+          ))}
+        </section>
+
+        <button type="button" class="btn checker-link" onClick={onCheck}>
+          <b>{t.checkMessage}</b>
+          <span>{t.checkMessageBlurb}</span>
+        </button>
+
         <div class="toggles">
           <label class="toggle">
             <input
@@ -60,7 +58,7 @@ export function Title({ memory, settings, onStart, onSettings, onYourLedger }: P
             />
             {t.reduceEffects}
           </label>
-          {/* R11.1, R11.6: the language changes here only, so one run never mixes languages. */}
+          {/* The language changes here only, so one run never mixes languages. */}
           <div class="toggle" role="group" aria-label={t.language}>
             {LANGS.map((lang) => (
               <button
@@ -77,8 +75,7 @@ export function Title({ memory, settings, onStart, onSettings, onYourLedger }: P
           </div>
         </div>
         <p class="note">{t.contentNote}</p>
-        {memory.found.length > 0 && <p class="found">{t.endingsFoundTitle(memory.found.length, story.endings.length)}</p>}
       </div>
-    </div>
+    </main>
   );
 }

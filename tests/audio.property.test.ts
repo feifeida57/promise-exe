@@ -1,20 +1,23 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { ambienceFor, cueFor, cuesFor, SILENT, type Cue } from '../src/audio/cues';
-import { story } from '../src/content/story';
-import { createRun, step } from '../src/engine/step';
-import type { Action, FeedItem, GameEvent, Phase } from '../src/engine/types';
-import { allClauses, investigate, meeting } from './helpers';
+import { ambienceFor, cueFor, cuesFor, footstepLevel, FOOTSTEP_LEAD_MS, SILENT, type Cue } from '../src/audio/cues';
+import { RULES } from '../src/chapter/rules';
+import { nextMove, watchAt } from '../src/chapter/select';
+import { createChapterRun, step } from '../src/chapter/step';
+import type { ChapterAction, ChapterEvent, Phase } from '../src/chapter/types';
+import { chapter } from '../src/content/ch1';
 
-const livePhases: readonly Phase[] = ['investigate', 'meeting', 'final'];
-const dreadArb = fc.integer({ min: -20, max: 140 });
+const suspicionArb = fc.integer({ min: -20, max: 140 });
+const msArb = fc.integer({ min: 0, max: RULES.answerMs });
+const stepArb = fc.constantFrom(...chapter.steps);
+const CLOSENESS = { far: 0, near: 1, behind: 2 } as const;
 
-describe('sound properties (design.md)', () => {
-  it('A1 ambience follows dread: never quieter, never back in tune, heartbeat never slower', () => {
+describe('sound properties', () => {
+  it('A1 ambience follows suspicion: never quieter, never back in tune, heartbeat never slower', () => {
     fc.assert(
-      fc.property(dreadArb, dreadArb, fc.constantFrom(...livePhases), (a, b, phase) => {
-        const quiet = ambienceFor(Math.min(a, b), phase);
-        const loud = ambienceFor(Math.max(a, b), phase);
+      fc.property(suspicionArb, suspicionArb, (a, b) => {
+        const quiet = ambienceFor(Math.min(a, b), 'play');
+        const loud = ambienceFor(Math.max(a, b), 'play');
         expect(loud.hum).toBeGreaterThanOrEqual(quiet.hum);
         expect(loud.noise).toBeGreaterThanOrEqual(quiet.noise);
         expect(loud.wobble).toBeGreaterThanOrEqual(quiet.wobble);
@@ -31,68 +34,84 @@ describe('sound properties (design.md)', () => {
     );
   });
 
-  it('A2 quiet ending: no ambience once an ending shows', () => {
+  it('A2 quiet outside play: no ambience in the prologue or once an ending shows', () => {
+    const quiet: readonly Phase[] = ['prologue', 'ending'];
     fc.assert(
-      fc.property(dreadArb, (dread) => {
-        expect(ambienceFor(dread, 'ending')).toEqual(SILENT);
+      fc.property(suspicionArb, fc.constantFrom(...quiet), (suspicion, phase) => {
+        expect(ambienceFor(suspicion, phase)).toEqual(SILENT);
       }),
     );
   });
-});
 
-describe('cues (R10.2)', () => {
-  const copy: FeedItem = { eventId: 'event-dana', minute: 15, from: 'Dana Okafor', voice: 'copy', text: 'hi' };
-
-  it('maps every engine event to a cue, or to silence on purpose', () => {
-    const cases: readonly [GameEvent, Cue | null][] = [
-      [{ type: 'opened', docId: 'mail-hr', minutes: 2 }, 'open'],
-      [{ type: 'clipped', evidenceId: 'ev-release' }, 'clip'],
-      [{ type: 'unlocked', docId: 'file-log' }, 'unlock'],
-      [{ type: 'wrongPassword' }, 'denied'],
-      [{ type: 'stamped', clauseId: 'p1-ship', stamp: 'MET', card: 'x' }, 'stamp'],
-      [{ type: 'wrongPin', clauseId: 'p1-ship', evidenceId: 'ev-review' }, 'wrong'],
-      [{ type: 'rejected', reason: 'repeat-wrong' }, null],
-      [{ type: 'breathed' }, 'breathe'],
-      [{ type: 'story', item: copy }, 'ghost'],
-      [{ type: 'story', item: { ...copy, voice: 'boss' } }, 'boss'],
-      [{ type: 'story', item: { ...copy, voice: 'system' } }, 'system'],
-      [{ type: 'meetingStarted', reason: 'time' }, 'meeting'],
-      [{ type: 'meetingStarted', reason: 'early' }, 'meeting'],
-      [{ type: 'meetingStarted', reason: 'dread' }, 'panic'],
-      [{ type: 'countered', lineId: 'line-hr' }, 'counter'],
-      [{ type: 'wrongCard', lineId: 'line-hr' }, 'wrongCard'],
-      [{ type: 'silence', lineId: 'line-hr' }, 'silence'],
-      [{ type: 'finalOffer' }, 'offer'],
-      [{ type: 'ended', ending: 'kept' }, 'endBad'],
-      [{ type: 'ended', ending: 'exit' }, 'endNeutral'],
-      [{ type: 'ended', ending: 'written' }, 'endGood'],
-      [{ type: 'ended', ending: 'fulfilled' }, 'endTrue'],
-    ];
-    for (const [event, cue] of cases) expect(cueFor(story, event), event.type).toBe(cue);
+  it('A3 footsteps only while he comes closer, and they never get quieter as he arrives', () => {
+    fc.assert(
+      fc.property(stepArb, msArb, msArb, (s, a, b) => {
+        const [early, late] = a <= b ? [a, b] : [b, a];
+        const first = footstepLevel(s, early);
+        const second = footstepLevel(s, late);
+        for (const [ms, level] of [[early, first], [late, second]] as const) {
+          if (level === null) continue;
+          expect(level).toBeGreaterThan(0);
+          expect(level).toBeLessThanOrEqual(1);
+          const move = nextMove(s, ms);
+          expect(move).not.toBeNull();
+          if (move) {
+            expect(CLOSENESS[move.to]).toBeGreaterThan(CLOSENESS[watchAt(s, ms)]);
+            expect(move.at - ms).toBeLessThanOrEqual(FOOTSTEP_LEAD_MS);
+          }
+        }
+        // Same approach (same next move): later is at least as loud.
+        if (first !== null && second !== null && nextMove(s, early)?.at === nextMove(s, late)?.at) {
+          expect(second).toBeGreaterThanOrEqual(first);
+        }
+      }),
+      { numRuns: 400 },
+    );
   });
 
-  it('scores the FULFILLED: 0 route with the cues a player should hear', () => {
-    const every = allClauses().map((c) => c.id);
-    const actions: Action[] = [
-      ...investigate(every),
-      { type: 'goToMeeting' },
-      ...meeting(new Set(every)),
-      { type: 'choose', choice: 'finePrint' },
+  it('footsteps are louder on the way to your chair than on the way to your row', () => {
+    const d5 = chapter.steps[4]; // far, near at 3 s, behind at 6 s
+    expect(d5 && footstepLevel(d5, 2900)).toBeLessThan((d5 && footstepLevel(d5, 5900)) ?? 0);
+    expect(d5 && footstepLevel(d5, 7000)).toBeNull();
+  });
+});
+
+describe('cues (R8)', () => {
+  it('maps every engine event to a cue, or to silence on purpose', () => {
+    const cases: readonly [ChapterEvent, Cue | null][] = [
+      [{ type: 'began' }, null],
+      [{ type: 'stepStarted', step: 1 }, 'message'],
+      [{ type: 'sent', step: 0, choice: 'follow', watch: 'far', suspicion: -5, doubt: -3 }, 'send'],
+      [{ type: 'timedOut', step: 0 }, 'timedOut'],
+      [{ type: 'watched', step: 3 }, 'watched'],
+      [{ type: 'flag', id: 'f1' }, 'flag'],
+      [{ type: 'transfer', step: 5, amount: 700 }, 'transfer'],
+      [{ type: 'refused', step: 5 }, 'refused'],
+      [{ type: 'ended', ending: 'harvest' }, 'endHarvest'],
+      [{ type: 'ended', ending: 'hangup' }, 'endHangup'],
+      [{ type: 'ended', ending: 'caught' }, 'endCaught'],
+      [{ type: 'rejected', reason: 'bad-time' }, null],
     ];
-    let state = createRun();
+    for (const [event, cue] of cases) expect(cueFor(event), event.type).toBe(cue);
+  });
+
+  it('a harvest run sounds like the script working', () => {
+    const actions: ChapterAction[] = [
+      { type: 'begin' },
+      ...chapter.steps.map((): ChapterAction => ({ type: 'answer', choice: 'follow', elapsedMs: 500 })),
+    ];
+    let state = createChapterRun();
     const heard: Cue[] = [];
     for (const action of actions) {
-      const result = step(story, state, action);
+      const result = step(chapter, state, action);
       state = result.state;
-      heard.push(...cuesFor(story, result.events));
+      heard.push(...cuesFor(result.events));
     }
     const count = (cue: Cue) => heard.filter((c) => c === cue).length;
-    expect(count('stamp')).toBe(9);
-    expect(count('clip')).toBe(9);
-    expect(count('unlock')).toBe(1);
-    expect(count('meeting')).toBe(1);
-    expect(count('counter')).toBe(5);
-    expect(count('offer')).toBe(1);
-    expect(heard.at(-1)).toBe('endTrue');
+    expect(count('send')).toBe(chapter.steps.length);
+    expect(count('flag')).toBe(chapter.flags.length);
+    expect(count('transfer')).toBe(3);
+    expect(count('message')).toBe(chapter.steps.length);
+    expect(heard.at(-1)).toBe('endHarvest');
   });
 });

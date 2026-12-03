@@ -1,15 +1,17 @@
 import { SILENT, type Ambience, type Cue } from './cues';
 
 /**
- * Every sound in PROMISE.EXE, built from oscillators and filtered noise (R10.1).
+ * Every sound in PROMISE.EXE, built from oscillators and filtered noise (R8.1).
  * No audio files. Browser-only: nothing here runs in tests.
  */
 export interface SoundEngine {
-  /** Create or resume the AudioContext. Call from a click handler (browser autoplay rules, R10.4). */
+  /** Create or resume the AudioContext. Call from a click handler (browser autoplay rules, R8.2). */
   unlock(): void;
   setEnabled(on: boolean): void;
   setAmbience(ambience: Ambience): void;
   play(cue: Cue): void;
+  /** One footstep in the aisle, 0 (far) to 1 (right behind you). */
+  footstep(level: number): void;
   dispose(): void;
 }
 
@@ -114,89 +116,67 @@ function boom(g: Graph): void {
   hiss(g, 0.45, { filter: 'lowpass', freq: 220, gain: 0.5 });
 }
 
+/** A short run of keyboard clicks: Ava's line going out. */
+function typing(g: Graph, keys: number): void {
+  for (let i = 0; i < keys; i++) {
+    const delay = i * 0.055 + (i % 3) * 0.012;
+    hiss(g, 0.018, { filter: 'highpass', freq: 3200 + (i % 4) * 300, gain: 0.09, delay });
+  }
+}
+
+function footstep(g: Graph, level: number): void {
+  const loud = Math.min(1, Math.max(0, level));
+  // A heel on concrete: a low thump and a gritty scuff. Closer means louder and brighter.
+  tone(g, 90, 0.12, { to: 50, gain: 0.08 + 0.32 * loud });
+  hiss(g, 0.09, { filter: 'lowpass', freq: 500 + 900 * loud, gain: 0.05 + 0.25 * loud, delay: 0.01 });
+}
+
 function playCue(g: Graph, cue: Cue): void {
   switch (cue) {
-    case 'open':
-      hiss(g, 0.035, { filter: 'highpass', freq: 2600, gain: 0.07 });
-      return;
-    case 'clip':
-      hiss(g, 0.07, { freq: 3400, q: 2.5, gain: 0.16 });
-      tone(g, 1500, 0.07, { type: 'triangle', to: 900, gain: 0.05 });
-      return;
-    case 'unlock':
-      [523.25, 659.25, 783.99].forEach((freq, i) => tone(g, freq, 0.3, { type: 'triangle', gain: 0.07, delay: i * 0.08 }));
-      return;
-    case 'denied':
-      tone(g, 180, 0.2, { type: 'square', gain: 0.045 });
-      tone(g, 170, 0.2, { type: 'square', gain: 0.045, delay: 0.03 });
-      return;
-    case 'stamp':
-      tone(g, 120, 0.24, { to: 45, gain: 0.4 });
-      hiss(g, 0.09, { filter: 'lowpass', freq: 900, gain: 0.3 });
-      return;
-    case 'wrong':
-      // Two saws a quarter tone apart: they beat against each other.
-      tone(g, 98, 0.4, { type: 'sawtooth', gain: 0.06 });
-      tone(g, 103.8, 0.4, { type: 'sawtooth', gain: 0.06 });
-      return;
-    case 'breathe':
-      hiss(g, 2.4, { filter: 'lowpass', freq: 650, gain: 0.14, attack: 1.1 });
-      return;
     case 'message':
       tone(g, 987.77, 0.18, { gain: 0.06 });
       tone(g, 1318.5, 0.24, { gain: 0.05, delay: 0.09 });
       return;
-    case 'ghost':
-      // A chat ping that arrives too slowly and slightly out of tune.
-      tone(g, 880, 1.5, { gain: 0.05, attack: 0.45, detune: -35 });
-      tone(g, 1318.5, 1.5, { gain: 0.03, attack: 0.55, detune: 28 });
-      tone(g, 440, 1.7, { type: 'triangle', gain: 0.03, attack: 0.6 });
+    case 'send':
+      typing(g, 9);
+      hiss(g, 0.18, { freq: 2400, q: 0.8, gain: 0.05, delay: 0.55, attack: 0.08 });
       return;
-    case 'boss':
-      // A cheerful corporate chime with the second note flat.
+    case 'flag':
+      [523.25, 659.25].forEach((freq, i) => tone(g, freq, 0.3, { type: 'triangle', gain: 0.06, delay: i * 0.09 }));
+      return;
+    case 'transfer':
+      // A cheerful "payment received" chime, the second note flat.
       tone(g, 783.99, 0.5, { type: 'triangle', gain: 0.09 });
       tone(g, 1174.66, 0.75, { type: 'triangle', gain: 0.07, delay: 0.13, detune: -45 });
       return;
-    case 'system':
-      // Lights dimming: a falling buzz, then a relay clunk.
-      tone(g, 240, 1.2, { type: 'sawtooth', to: 60, gain: 0.035 });
-      hiss(g, 0.16, { filter: 'lowpass', freq: 320, gain: 0.35, delay: 1.1 });
+    case 'refused':
+      chord(g, [261.63, 329.63, 392], 1.6, { gain: 0.04, attack: 0.2 });
       return;
-    case 'meeting':
+    case 'watched':
       boom(g);
       return;
-    case 'panic':
-      boom(g);
-      tone(g, 1250, 0.7, { type: 'sawtooth', to: 180, gain: 0.04 });
+    case 'timedOut':
+      tone(g, 98, 0.45, { type: 'sawtooth', gain: 0.06 });
+      tone(g, 103.8, 0.45, { type: 'sawtooth', gain: 0.06 });
       return;
-    case 'counter':
-      for (let i = 0; i < 6; i++) tone(g, 320 + i * 170, 0.045, { type: 'square', gain: 0.04, delay: i * 0.045 });
-      hiss(g, 0.25, { filter: 'highpass', freq: 4200, gain: 0.06 });
+    case 'tick':
+      tone(g, 1900, 0.04, { type: 'square', gain: 0.05 });
       return;
-    case 'wrongCard':
-      tone(g, 65.4, 0.7, { type: 'sawtooth', gain: 0.07 });
-      tone(g, 69.3, 0.7, { type: 'sawtooth', gain: 0.07 });
-      heartbeat(g);
+    case 'static':
+      hiss(g, 1.2, { filter: 'highpass', freq: 1800, gain: 0.12, attack: 0.02 });
+      tone(g, 15700, 1.1, { gain: 0.01 });
       return;
-    case 'silence':
-      tone(g, 220, 0.9, { to: 175, gain: 0.04, attack: 0.25 });
-      return;
-    case 'offer':
-      hiss(g, 0.55, { freq: 1500, q: 0.7, gain: 0.1, attack: 0.18 });
-      return;
-    case 'endBad':
+    case 'endHarvest':
       chord(g, [196, 233.08, 277.18], 3.2, { gain: 0.05, attack: 0.35, slide: 0.9 });
       return;
-    case 'endNeutral':
-      chord(g, [220, 261.63, 329.63], 2.6, { gain: 0.045, attack: 0.3 });
+    case 'endHangup':
+      chord(g, [261.63, 329.63, 392, 493.88], 3.2, { gain: 0.035, attack: 0.3, stagger: 0.12 });
       return;
-    case 'endGood':
-      chord(g, [261.63, 329.63, 392], 2.6, { gain: 0.045, attack: 0.25 });
-      return;
-    case 'endTrue':
-      // The light switch, then a warm chord.
+    case 'endCaught':
+      // The screen switching off, then the room.
       hiss(g, 0.12, { filter: 'highpass', freq: 1200, gain: 0.3 });
-      chord(g, [261.63, 329.63, 392, 493.88, 587.33], 3.6, { gain: 0.035, attack: 0.3, stagger: 0.12, delay: 0.25 });
+      boom(g);
+      tone(g, 1250, 0.7, { type: 'sawtooth', to: 180, gain: 0.04, delay: 0.1 });
       return;
   }
 }
@@ -220,7 +200,7 @@ function buildGraph(): Graph | null {
   limiter.connect(ctx.destination);
   const noise = makeNoise(ctx);
 
-  // Fluorescent hum: 60 Hz mains and its second harmonic through a low-pass.
+  // Fluorescent hum: mains and its second harmonic through a low-pass.
   const hum = ctx.createGain();
   hum.gain.value = 0;
   const humFilter = ctx.createBiquadFilter();
@@ -228,10 +208,10 @@ function buildGraph(): Graph | null {
   humFilter.frequency.value = 380;
   const mains = ctx.createOscillator();
   mains.type = 'sawtooth';
-  mains.frequency.value = 60;
+  mains.frequency.value = 50;
   const harmonic = ctx.createOscillator();
-  harmonic.frequency.value = 120.4;
-  // A slow LFO on detune: the hum drifts out of tune as dread rises.
+  harmonic.frequency.value = 100.4;
+  // A slow LFO on detune: the hum drifts out of tune as suspicion rises.
   const lfo = ctx.createOscillator();
   lfo.frequency.value = 0.21;
   const wobble = ctx.createGain();
@@ -244,7 +224,7 @@ function buildGraph(): Graph | null {
   humFilter.connect(hum);
   hum.connect(out);
 
-  // Air vents: looped noise through a soft band-pass.
+  // Air vents and forty keyboards: looped noise through a soft band-pass.
   const air = ctx.createGain();
   air.gain.value = 0;
   const vent = ctx.createBufferSource();
@@ -272,6 +252,8 @@ export function createSound(): SoundEngine {
   let beat: ReturnType<typeof setInterval> | null = null;
   let beatMs: number | null = null;
 
+  const live = (): Graph | null => (graph && enabled && graph.ctx.state === 'running' ? graph : null);
+
   const applyMaster = (): void => {
     if (!graph) return;
     const now = graph.ctx.currentTime;
@@ -293,7 +275,8 @@ export function createSound(): SoundEngine {
     beatMs = wanted;
     if (wanted !== null) {
       beat = setInterval(() => {
-        if (graph) heartbeat(graph);
+        const g = live();
+        if (g) heartbeat(g);
       }, wanted);
     }
   };
@@ -315,7 +298,12 @@ export function createSound(): SoundEngine {
       applyAmbience();
     },
     play(cue) {
-      if (graph && enabled && graph.ctx.state === 'running') playCue(graph, cue);
+      const g = live();
+      if (g) playCue(g, cue);
+    },
+    footstep(level) {
+      const g = live();
+      if (g) footstep(g, level);
     },
     dispose() {
       if (beat !== null) clearInterval(beat);
