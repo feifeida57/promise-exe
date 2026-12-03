@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "A workplace horror puzzle game for Kiroween 2026: expose your boss's promises before the midnight 1:1.",
+  "description": "An anti-scam horror game for Kiroween 2026: trafficked into a scam compound, you must run a romance-investment scam on an American widower, or find a way to warn him.",
   "license": "MIT",
   "scripts": {
     "dev": "vite --host 127.0.0.1",

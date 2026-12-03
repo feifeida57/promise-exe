@@ -1,49 +1,41 @@
-PROMISE.EXE e2e (Ego Lite) 2026-12-02T13:00:35.493Z
-ok   R1.3 the OS reduced-motion setting turns effects off
+PROMISE.EXE e2e (Ego Lite) 2026-12-03T19:30:05.829Z
+ok   the OS reduced-motion setting turns effects off
 ok   effects are full by default
-ok   R1.1 the sound toggle switches off
-ok   the meeting note in the sidebar keeps each line whole
-ok   R2.5 once unlocked, the log no longer says locked ({"head":"PROMISE.EXE · System file · unlocked","list":"System file · unlocked"})
-ok   R3.2 all 9 clauses stamped
-ok   meeting: Crane sits against the blinds in his Noh mask, no agreement on the desk yet
-ok   meeting: the mask photo loads from the build
-ok   meeting: at first the mask faces you level
-ok   meeting: notices from the Ledger are cleared when you walk in early
-ok   meeting: a counter that lands tips his mask down
-ok   meeting: the top row stays put from the first line to the pen (99 → 99)
-ok   R5.2 five lines countered
-ok   final offer: the agreement lies on his desk
-ok   R6.2 all four choices open with full leverage
-ok   ending FULFILLED: 0
-ok   R8.2 R8.5 the example reads SHAKY with two flags ({"rating":"SHAKY","flags":["Spoken only","No witness"]})
-ok   R8.2 a vague spoken promise that wants a signature reads HOLLOW (HOLLOW)
-ok   R8.3 the email greets the person and asks for the document before signing
-ok   R8.4 Your Ledger input is not stored
-ok   R7.2 on night 2 the AI copy remembers the last ending
-ok   R4.5 five wrong pins reach the dread band
-ok   full effects: the desktop flickers and the window jitters
-ok   dread: the window glows in the screen, nobody in the reflection yet
-ok   dread: the band label is not the meter's own name ({"name":"Dread","band":"Afraid"})
-ok   R4.5 the panic band decays text ({"band":"panic","decay":3})
-ok   panic: someone stands in the reflection, and it surges now and then
-ok   panic: his pale mask shows in the reflection
-ok   panic: the waiting Pin button and the room confirm stay readable (contrast 6.2 and 12.9, need 4.5)
-ok   R4.4 dread 100 forces the meeting
-ok   panic: in the meeting he sits closer
-ok   R6.2 locked choices stay visible but disabled, and say what they need
-ok   ending KEPT
-ok   R8.1 the title offers Your Ledger after an ending
-ok   R1.3 reduce effects: no flicker or shake at the dread band ({"root":{"dread":"dread","effects":"reduced","lights":"on","phase":"investigate"},"desktop":"none","window":"none"})
-ok   reduce effects: ending text shows at once
-ok   ending EXIT INTERVIEW
-ok   gallery shows 3 of 4 endings
-ok   R11.2 ?lang=zh opens the title screen in Chinese (zh-CN, 中文, 开始第 4 夜)
-ok   R11.4 no English is left on the Chinese title screen ()
-ok   R11.5 Your Ledger reads the example and drafts the email in Chinese (存疑; )
-ok   R11.3 the desktop, its mail and its clock are Chinese
-ok   R11.4 no English is left on the Chinese desktop ()
-ok   R11.4 the meeting is Chinese ()
-ok   R9.1 G08 no request leaves the local server ([])
+ok   R1.1 title: Chapter 1, two locked chapters, the checker, English and 中文 ({"open":1,"locked":2,"checker":true,"langs":["English","中文"]})
+ok   R2.1 the prologue photo loads
+ok   R2.1 the caption sits inside the window ({"left":290,"right":1150,"window":1440})
+ok   R2.2 the intro names Ava, Mark and both goals
+ok   R3.1 three choices fit on the monitor without scrolling ({"inside":true,"scrolls":false,"count":3})
+ok   R3.1 each choice shows its effect in words inside its button ({"effects":true,"layers":1,"brand":true,"topFits":true})
+ok   the top bar fits, nothing cut off ({"effects":true,"layers":1,"brand":true,"topFits":true})
+ok   R10.3 choice text keeps 4.5:1 at the start
+ok   R3.2 the clock runs out and the supervisor sends the script line (SupervisorToo slow. I sent it for you.)
+ok   R4.2 a CCTV cut-in when he starts toward you
+ok   R4.2 a CCTV cut-in when he arrives behind you
+ok   R4.2 the CCTV photo loads
+ok   R4.1 behind you: his reflection, his shadow on the desk, the monitoring light ({"reflection":true,"shadow":0.7,"rec":true})
+ok   R3.1 Mark's newest line stays in view above "Mark is waiting" ({"ok":true,"waiting":true,"below":-10})
+ok   R5.3 following the script ends in Harvest (Harvest)
+ok   R3.1 on every day the choices and red flags fit, nothing hidden ()
+ok   R5.3 the ending says what Mark lost
+ok   R6.1 debrief: 8 red flags seen, FTC and FBI links in a new tab, two teasers ({"cards":8,"seen":8,"links":["https://reportfraud.ftc.gov _blank","https://www.ic3.gov _blank"],"teasers":2})
+ok   d4 hint: the face-swap slips and the Noh mask flickers
+ok   R5.1 hints that land while he is away end in Hang Up (Hang Up)
+ok   R5.4 nothing lost: Hang Up uses its full lines
+ok   R6.1 a run that stops at day 6 has seen 6 red flags
+ok   R4.2 the Reduce effects toggle works
+ok   R4.2 no CCTV cut-in with reduced effects
+ok   R4.3 the room darkens as suspicion rises (dread)
+ok   R10.3 choice text keeps 4.5:1 under a dark mood
+ok   R5.2 warnings while he stands behind you end in Building C (Building C)
+ok   R7.1 an example shows its signals, the matched words and a risk ({"risk":"risk risk--high","signals":5,"marks":4})
+ok   R7.2 the pasted text is not stored
+ok   R9.1 ?lang=zh opens a Chinese title (zh-CN; )
+ok   R9.1 the desk is Chinese ()
+ok   R9.1 the Chinese desk keeps the same layout ({"effects":true,"layers":1,"brand":true,"topFits":true})
+ok   R9.1 the Chinese chapter plays to the same Harvest ($223,900) (收网)
+ok   R9.1 on every Chinese day the choices and red flags fit ()
+ok   R10.1 no request leaves the local server ([])
 ok   no page errors (0) 
-ok   R10.4 the audio engine starts after the first click (running: true, nodes: 24)
+ok   R8.2 the audio engine starts after the first click (running: true, nodes: 24)
 E2E PASS

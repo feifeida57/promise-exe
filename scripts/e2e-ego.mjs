@@ -1,13 +1,21 @@
 // End-to-end run of the built game in Ego Lite. Start it with `npm run e2e`.
-// It serves dist/ on 127.0.0.1 while it runs, plays three nights, checks what unit tests cannot see
-// (themes, reduced effects, Your Ledger, audio start, network, page errors) and saves screenshots.
+// It serves dist/ on 127.0.0.1 while it runs, plays Chapter 1 to all three endings, checks what unit
+// tests cannot see (timing, cut-ins, reduced effects, layout, contrast, the checker, Chinese, audio
+// start, network, page errors) and saves screenshots to docs/screenshots.
 const ROOT = '__ROOT__';
 const SHOTS = `${ROOT}/docs/screenshots`;
 const http = await import('node:http');
 const fs = await import('node:fs/promises');
 const path = await import('node:path');
 
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' };
+const TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript',
+  '.css': 'text/css',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+};
 const dist = path.join(ROOT, 'dist');
 const server = http.createServer(async (req, res) => {
   try {
@@ -40,27 +48,20 @@ const check = (ok, what) => {
 };
 const collect = async () => cdpEvents.push(...(await page.events()));
 const shot = async (name) => {
-  await page.waitForTimeout(350);
+  await page.waitForTimeout(300);
   await page.screenshot({ path: `${SHOTS}/${name}.png` });
 };
 const click = async (selector, label) => {
-  await page.waitForSelector(selector, { timeout: 8000 });
+  await page.waitForSelector(selector, { timeout: 10000 });
   await page.click(selector, label ? { label } : undefined);
 };
 const bodyText = () => page.evaluate(() => document.body.innerText);
 const rootData = () => page.evaluate(() => ({ ...document.documentElement.dataset }));
-const animationOf = (selector) =>
-  page.evaluate((s) => {
-    const el = document.querySelector(s);
-    return el ? getComputedStyle(el).animationName : null;
-  }, selector);
 // WCAG contrast of an element's text against its own face, with its opacity applied over what is behind it.
 const contrastOf = (selector) =>
   page.evaluate((s) => {
     const el = document.querySelector(s);
     if (!el) return 0;
-    // Computed colors come as rgb()/rgba(), or as color(srgb r g b / a) in 0..1 for color-mix().
-    // Mid-transition Chrome may report oklab(); call this only once transitions have settled.
     const rgba = (value) => {
       const n = (value.match(/[\d.]+/g) ?? []).map(Number);
       const a = n.length > 3 ? n[3] : 1;
@@ -68,7 +69,7 @@ const contrastOf = (selector) =>
       if (value.startsWith('color(srgb')) return { c: n.slice(0, 3).map((v) => v * 255), a };
       throw new Error(`contrastOf cannot read the color ${value}`);
     };
-    const over = (top, a, base) => top.map((v, i) => v * a + base[i] * (1 - a));
+    const over = (top, a, back) => top.map((v, i) => v * a + back[i] * (1 - a));
     const lum = (c) => {
       const [r, g, b] = c.map((v) => {
         const x = v / 255;
@@ -92,58 +93,79 @@ const contrastOf = (selector) =>
     const [hi, lo] = [lum(ink), lum(face)].sort((a, b) => b - a);
     return Math.round(((hi + 0.05) / (lo + 0.05)) * 10) / 10;
   }, selector);
-const talkTop = () => page.evaluate(() => Math.round(document.querySelector('.talk-top').getBoundingClientRect().top));
-// An SVG <image> has no load state of its own: decode the same file in an <img>.
-const imageLoads = (selector) =>
+const imageOk = (selector) =>
   page.evaluate(async (s) => {
-    const el = document.querySelector(s);
-    if (!el) return false;
-    const img = new Image();
-    img.src = new URL(el.getAttribute('href') ?? '', document.baseURI).href;
-    try {
-      await img.decode();
-      return img.naturalWidth > 0;
-    } catch {
-      return false;
-    }
+    const img = document.querySelector(s);
+    if (!img) return false;
+    if (!img.complete) await new Promise((resolve) => img.addEventListener('load', resolve, { once: true }));
+    return img.naturalWidth > 0;
   }, selector);
-// Vertical scale of an element's current transform (1 when it has none).
-const scaleYOf = (selector) =>
-  page.evaluate((s) => {
-    const t = getComputedStyle(document.querySelector(s)).transform;
-    return t === 'none' ? 1 : new DOMMatrix(t).d;
-  }, selector);
-const openApp = (name) => click(`css=.dock-btn:has-text("${name}")`);
-// R11.4: Latin words left on a Chinese screen, apart from names, the logo, the product, file names,
-// the password and acronyms that Chinese offices write in Latin letters. Case is ignored, since CSS
-// shows some names in capitals.
-const KEPT_LATIN = ['promise.exe', 'promise_exe.log', 'hollowmere', 'ellis', 'crane', 'dana', 'okafor', 'priya', 'nair', 'tom', 'becker', 'atlas', 'family', '.sheet', '.doc', '.csv', '.pdf', 'english'];
+// The desk's layout: each choice's parts inside its button, one full-screen effects layer, a top bar with nothing cut off.
+const deskLayout = () =>
+  page.evaluate(() => {
+    const inside = (r, box) => r.top >= box.top - 1 && r.bottom <= box.bottom + 1 && r.left >= box.left - 1 && r.right <= box.right + 1;
+    const effects = [...document.querySelectorAll('.opt')].map((o) => {
+      const line = o.querySelector('.opt-fx');
+      return line !== null && line.textContent.trim().length > 0 && [...o.children].every((c) => inside(c.getBoundingClientRect(), o.getBoundingClientRect()));
+    });
+    const top = document.querySelector('.ws-top');
+    const brand = top?.querySelector('.brand');
+    return {
+      effects: effects.length === 3 && effects.every(Boolean),
+      layers: document.querySelectorAll('.fx').length,
+      brand: brand ? brand.scrollWidth <= brand.clientWidth : false,
+      topFits: top ? [...top.children].every((c) => inside(c.getBoundingClientRect(), top.getBoundingClientRect())) : false,
+    };
+  });
+// The newest chat line is fully in view.
+const chatEnd = () =>
+  page.evaluate(() => {
+    const box = document.querySelector('.msgs');
+    const last = box?.lastElementChild;
+    if (!box || !last) return { ok: false };
+    const b = box.getBoundingClientRect();
+    const r = last.getBoundingClientRect();
+    return { ok: r.top >= b.top - 1 && r.bottom <= b.bottom + 1, waiting: document.querySelector('.wait') !== null, below: Math.round(r.bottom - b.bottom) };
+  });
+
+// One step of the chapter: wait for its choices to come alive, wait `delay` ms on its clock, answer.
+// Every answered step also records whether its script column or red-flag footer hides anything.
+const overflows = [];
+const live = () => page.waitForSelector('css=.opt.follow:not([disabled])', { timeout: 15000 });
+const answered = () =>
+  page.waitForFunction(() => document.querySelector('.opt.follow')?.disabled === true, undefined, { timeout: 5000 });
+const measureFit = async () => {
+  const m = await page.evaluate(() => {
+    const s = document.querySelector('.script');
+    const f = document.querySelector('.flags');
+    return { step: s.querySelector('h2')?.textContent ?? '', script: s.scrollHeight - s.clientHeight, flags: f.scrollWidth - f.clientWidth };
+  });
+  if (m.script > 2 || m.flags > 2) overflows.push(JSON.stringify(m));
+};
+const answer = async (kind, delay = 300) => {
+  await live();
+  await measureFit();
+  if (delay > 0) await page.waitForTimeout(delay);
+  await click(`css=.opt.${kind}:not([disabled])`, `Answer: ${kind}`);
+  await answered();
+};
+const toDesk = async () => {
+  const where = await page.evaluate(() => (document.querySelector('.prologue') ? 'prologue' : document.querySelector('.intro') ? 'intro' : 'other'));
+  if (where === 'prologue') await click('css=.prologue .btn.primary', 'Skip the prologue');
+  await page.waitForSelector('css=.intro', { timeout: 10000 });
+  await click('css=.intro .btn.primary', 'Sit down at desk 41');
+  await page.waitForSelector('css=.desk', { timeout: 10000 });
+};
+const ending = async () => {
+  await page.waitForSelector('css=.ending-card', { timeout: 20000 });
+  return page.evaluate(() => document.querySelector('.ending-card h1')?.textContent ?? '');
+};
+// Latin words left on a Chinese screen, apart from names, the logo, the app typo, agencies and report sites.
+const KEPT_LATIN = ['promise.exe', 'ava', 'lin', 'mark', 'dawson', 'linda', 'emily', 'jessica', 'aurium', 'trdae', 'vip', 'ftc', 'fbi', 'ic3', 'reportfraud.ftc.gov', 'ic3.gov', 'english', 'rec', 'cam'];
 const englishLeft = (text) => {
   let rest = text.toLowerCase();
   for (const word of KEPT_LATIN) rest = rest.split(word).join(' ');
   return [...new Set(rest.match(/[a-z]{3,}/g) ?? [])];
-};
-const read = async (app, docTitle, clipText) => {
-  await openApp(app);
-  await click(`css=.doc-item:has-text("${docTitle}")`);
-  if (clipText) await click(`css=.clip:has-text("${clipText}")`, 'Clip evidence');
-};
-const pin = async (clause, chip) => {
-  await click(`css=.clause:has-text("${clause}")`, 'Pick a clause');
-  await click(`css=.chip:has-text("${chip}")`, 'Pick evidence');
-  await click('css=.pin-bar .btn', 'Pin it');
-};
-const goToRoom = async () => {
-  await click('css=.topbar-actions .btn:has-text("Room 13B")');
-  await click('css=.topbar-actions .btn:has-text("Click again")', 'Go to the meeting');
-  await page.waitForSelector('css=.meeting');
-};
-const staySilent = async (times) => {
-  for (let i = 0; i < times; i++) await click('css=.btn:has-text("Stay silent")');
-};
-const wrongPins = async (clauses) => {
-  await openApp('Ledger');
-  for (const clause of clauses) await pin(clause, 'Sales retention pool');
 };
 
 try {
@@ -156,319 +178,210 @@ try {
   await page.events(); // drop events from before this run
   await page.cdp('Runtime.enable');
   await page.cdp('WebAudio.enable').catch(() => log.push('note WebAudio CDP domain not available'));
-  check((await rootData()).effects === 'reduced', 'R1.3 the OS reduced-motion setting turns effects off');
+  check((await rootData()).effects === 'reduced', 'the OS reduced-motion setting turns effects off');
   await page.cdp('Emulation.setEmulatedMedia', { features: [] });
   await page.waitForFunction(() => document.documentElement.dataset.effects === 'full', undefined, { timeout: 5000 }).catch(() => {});
   check((await rootData()).effects === 'full', 'effects are full by default');
 
-  // Sound off keeps this run silent and exercises the toggle. The audio engine still starts, muted.
-  await click("loc=role:checkbox[name='Sound']", 'Turn sound off');
-  const soundOn = await page.evaluate(
-    () => [...document.querySelectorAll('.toggle')].find((l) => l.textContent.trim() === 'Sound')?.querySelector('input')?.checked,
+  // ---------------------------------------------------------------- title (R1)
+  const title = await page.evaluate(() => ({
+    open: document.querySelectorAll('.chapter--open').length,
+    locked: document.querySelectorAll('.title-screen .chapter--locked').length,
+    checker: document.querySelector('.checker-link') !== null,
+    langs: [...document.querySelectorAll('.title-screen [aria-pressed]')].map((b) => b.textContent),
+  }));
+  check(
+    title.open === 1 && title.locked === 2 && title.checker && title.langs.join('|') === 'English|中文',
+    `R1.1 title: Chapter 1, two locked chapters, the checker, English and 中文 (${JSON.stringify(title)})`,
   );
-  check(soundOn === false, 'R1.1 the sound toggle switches off');
+  // Sound off keeps the run silent and exercises the toggle. The audio engine still starts, muted.
+  await click("loc=role:checkbox[name='Sound']", 'Turn sound off');
   await shot('01-title');
 
-  // ---------------------------------------------------------------- night 1: FULFILLED: 0
-  await click('css=.btn:has-text("Begin shift")', 'Begin the shift');
-  await page.waitForSelector('css=.desktop');
-  check(
-    await page.evaluate(() =>
-      [...document.querySelectorAll('.dock-foot span')].every(
-        (s) => s.getBoundingClientRect().height < 1.5 * parseFloat(getComputedStyle(s).lineHeight),
-      ),
-    ),
-    'the meeting note in the sidebar keeps each line whole',
-  );
-  await read('Mail', 'Atlas 1.0 is live', 'Release date');
-  await shot('02-desktop-mail');
-  await read('Mail', 'Promotion cycle', 'no promotion requests');
-  await read('Mail', 'Hiring update', 'hiring freeze');
-  await read('Chat', 'Dana Okafor', 'director role is basically mine');
-  await shot('03-chat-copy');
-  await read('Files', 'FY27_Budget_Final', 'Retention bonus, Platform');
-  await read('Files', 'Q4_Org_Plan_DRAFT', 'Continuity Agent');
-  await read('Files', 'badge_log_0413', '61 nights in a row');
-  await read('Files', 'Promise_Extension_Agreement', 'perpetual license');
-  await click('css=.doc-item:has-text("promise_exe.log")');
-  await page.fill('#lock-input', 'Family');
-  await click('css=.lock .btn', 'Unlock the log');
-  await page.waitForSelector('css=.clip:has-text("Commitments issued")');
-  const logMeta = await page.evaluate(() => ({
-    head: document.querySelector('.doc-sub')?.textContent ?? '',
-    list: document.querySelector('.doc-item.active .doc-meta')?.textContent ?? '',
-  }));
-  check(
-    logMeta.head.endsWith('· unlocked') && logMeta.list.endsWith('· unlocked'),
-    `R2.5 once unlocked, the log no longer says locked (${JSON.stringify(logMeta)})`,
-  );
-  await click('css=.clip:has-text("Commitments issued")', 'Clip evidence');
-  await shot('04-log-unlocked');
+  // ---------------------------------------------------------------- run 1: harvest, with a timeout (R2, R3, R4, R5)
+  await click('css=.chapter--open', 'Play Chapter 1');
+  await page.waitForSelector('css=.prologue', { timeout: 10000 });
+  check(await imageOk('.prologue img'), 'R2.1 the prologue photo loads');
+  await page.waitForTimeout(1300); // the caption's rise animation
+  const caption = await page.evaluate(() => {
+    const r = document.querySelector('.prologue-caption').getBoundingClientRect();
+    return { left: Math.round(r.left), right: Math.round(r.right), window: innerWidth };
+  });
+  check(caption.left >= 0 && caption.right <= caption.window, `R2.1 the caption sits inside the window (${JSON.stringify(caption)})`);
+  await shot('02-prologue');
+  await click('css=.prologue .btn:has-text("Skip")', 'Skip the prologue');
+  await page.waitForSelector('css=.intro');
+  const intro = await bodyText();
+  check(intro.includes('Ava Lin') && intro.includes('Mark Dawson') && intro.includes('Take $150,000'), 'R2.2 the intro names Ava, Mark and both goals');
+  await shot('03-intro');
+  await click('css=.intro .btn.primary', 'Sit down at desk 41');
+  await page.waitForSelector('css=.desk');
+  await live();
+  const fit = await page.evaluate(() => {
+    const screen = document.querySelector('.screen').getBoundingClientRect();
+    const opts = [...document.querySelectorAll('.opt')].map((o) => o.getBoundingClientRect());
+    const script = document.querySelector('.script');
+    return {
+      inside: opts.every((r) => r.top >= screen.top - 1 && r.bottom <= screen.bottom + 1 && r.left >= screen.left - 1 && r.right <= screen.right + 1),
+      scrolls: script.scrollHeight > script.clientHeight + 2,
+      count: opts.length,
+    };
+  });
+  check(fit.count === 3 && fit.inside && !fit.scrolls, `R3.1 three choices fit on the monitor without scrolling (${JSON.stringify(fit)})`);
+  const layout = await deskLayout();
+  check(layout.effects && layout.layers === 1, `R3.1 each choice shows its effect in words inside its button (${JSON.stringify(layout)})`);
+  check(layout.brand && layout.topFits, `the top bar fits, nothing cut off (${JSON.stringify(layout)})`);
+  check((await contrastOf('.opt.follow')) >= 4.5 && (await contrastOf('.opt.warn')) >= 4.5, 'R10.3 choice text keeps 4.5:1 at the start');
+  await shot('04-desk-d1');
 
-  await openApp('Ledger');
-  for (const [clause, chip] of [
-    ['Ship Atlas by Sept 30', 'Atlas shipped Sept 27'],
-    ['HR already signed off', 'HR: no promotion requests'],
-    ['Senior title in Q4', 'Senior seat goes to an AI copy'],
-    ['Stay through the crunch', '61 nights past midnight'],
-    ['already in the budget', 'Platform bonus'],
-    ["Dana's old role", 'Dana was promised the role'],
-    ['Next year', 'Hiring freeze, no new teams'],
-    ['just paperwork', 'Clause 7(c)'],
-    ['guarantees everything', '47 promises'],
-  ]) {
-    await pin(clause, chip);
+  // d1: let the clock run out.
+  await page.waitForFunction(() => document.querySelector('.opt.follow')?.disabled === true, undefined, { timeout: 16000 });
+  const afterTimeout = await page.evaluate(() => ({
+    boss: [...document.querySelectorAll('.m--boss')].map((m) => m.textContent).join(' | '),
+    ava: [...document.querySelectorAll('.m--ava')].length,
+  }));
+  check(afterTimeout.boss.includes('I sent it for you') && afterTimeout.ava === 1, `R3.2 the clock runs out and the supervisor sends the script line (${afterTimeout.boss})`);
+
+  await answer('follow'); // d2
+  // d3 opens with him walking over: the CCTV cut-in.
+  const walkCut = await page.waitForSelector('css=.cctv', { timeout: 8000 }).then(() => true).catch(() => false);
+  check(walkCut, 'R4.2 a CCTV cut-in when he starts toward you');
+  await answer('follow'); // d3
+  // d4 opens with him behind you.
+  const behindCut = await page.waitForSelector('css=.cctv', { timeout: 8000 }).then(() => true).catch(() => false);
+  check(behindCut, 'R4.2 a CCTV cut-in when he arrives behind you');
+  if (behindCut) {
+    check(await imageOk('.cctv img'), 'R4.2 the CCTV photo loads');
+    await shot('05-cctv-behind');
   }
-  check((await page.evaluate(() => document.querySelector('.badge--ledger')?.textContent)) === '9/9', 'R3.2 all 9 clauses stamped');
-  await page.evaluate(() => document.querySelector('.ledger')?.scrollTo(0, 0));
-  await shot('05-ledger-stamped');
-
-  await goToRoom();
-  check(
-    await page.evaluate(
-      () =>
-        document.querySelector('.scene .scene-crane path') !== null &&
-        document.querySelector('.scene .crane-mask image') !== null &&
-        document.querySelector('.scene-paper') === null,
-    ),
-    'meeting: Crane sits against the blinds in his Noh mask, no agreement on the desk yet',
-  );
-  check(await imageLoads('.scene .crane-mask image'), 'meeting: the mask photo loads from the build');
-  check((await scaleYOf('.scene .crane-mask')) === 1, 'meeting: at first the mask faces you level');
-  check(
-    (await page.evaluate(() => document.querySelectorAll('.toast').length)) === 0,
-    'meeting: notices from the Ledger are cleared when you walk in early',
-  );
-  await shot('06-meeting');
-  const firstTop = await talkTop();
-  for (const [i, card] of [
-    'Atlas shipped Sept 27, three days early.',
-    'HR never received a promotion request.',
-    'He deleted the bonus line himself',
-    '61 nights in a row past midnight.',
-    'He promised Dana the same role.',
-  ].entries()) {
-    await page.waitForSelector(`text=${i + 1} / 5`, { timeout: 8000 });
-    await click(`css=.card:has-text("${card}")`, 'Present a card');
-    if (i === 0) {
-      await page.waitForTimeout(1600); // the tilt eases in over 1.4 s
-      check((await scaleYOf('.scene--cracked .crane-mask')) < 0.98, 'meeting: a counter that lands tips his mask down');
-    }
-  }
-  await page.waitForSelector('css=.final');
-  const finalTop = await talkTop();
-  check(Math.abs(firstTop - finalTop) <= 2, `meeting: the top row stays put from the first line to the pen (${firstTop} → ${finalTop})`);
-  check((await page.evaluate(() => document.querySelectorAll('.pip.on').length)) === 5, 'R5.2 five lines countered');
-  check(await page.evaluate(() => document.querySelector('.scene-paper') !== null), 'final offer: the agreement lies on his desk');
-  check(
-    await page.evaluate(() => [...document.querySelectorAll('.choice')].every((b) => !b.disabled)),
-    'R6.2 all four choices open with full leverage',
-  );
-  await shot('07-final-choice');
-  await click('css=.choice:has-text("Read the fine print aloud")', 'Read the fine print');
-  await page.waitForSelector('css=.ending');
-  await page.waitForTimeout(5200);
-  check((await bodyText()).includes('FULFILLED: 0'), 'ending FULFILLED: 0');
-  await shot('08-ending-fulfilled');
-
-  // ---------------------------------------------------------------- Your Ledger
-  await click('css=.btn:has-text("Your Ledger")', 'Open Your Ledger');
-  await page.waitForSelector('css=.your-ledger');
-  await click('css=.btn:has-text("Try Crane")', 'Load the example');
-  const example = await page.evaluate(() => ({
-    rating: document.querySelector('.rating')?.textContent,
-    flags: [...document.querySelectorAll('.yl-flags b')].map((b) => b.textContent),
+  await live();
+  const behind = await page.evaluate(() => ({
+    reflection: document.querySelector('.reflection--on') !== null,
+    shadow: Number(getComputedStyle(document.querySelector('.shadow')).opacity),
+    rec: document.querySelector('.rec--on') !== null,
+  }));
+  check(behind.reflection && behind.shadow >= 0.6 && behind.rec, `R4.1 behind you: his reflection, his shadow on the desk, the monitoring light (${JSON.stringify(behind)})`);
+  const chat = await chatEnd();
+  check(chat.ok && chat.waiting, `R3.1 Mark's newest line stays in view above "Mark is waiting" (${JSON.stringify(chat)})`);
+  await shot('06-desk-d4-behind');
+  for (let i = 4; i < 8; i++) await answer('follow'); // d4-d7
+  await answer('follow'); // d8
+  const harvest = await ending();
+  check(harvest === 'Harvest', `R5.3 following the script ends in Harvest (${harvest})`);
+  check(overflows.length === 0, `R3.1 on every day the choices and red flags fit, nothing hidden (${overflows.join(' | ')})`);
+  check((await bodyText()).includes('$223,900'), 'R5.3 the ending says what Mark lost');
+  await shot('07-ending-harvest');
+  await click('css=.ending-card .btn.primary', 'What really happens');
+  await page.waitForSelector('css=.debrief');
+  const debrief = await page.evaluate(() => ({
+    cards: document.querySelectorAll('.flag-card').length,
+    seen: document.querySelectorAll('.flag-card--seen').length,
+    links: [...document.querySelectorAll('.report-links a')].map((a) => `${a.getAttribute('href')} ${a.getAttribute('target')}`),
+    teasers: document.querySelectorAll('.debrief .chapter--locked').length,
   }));
   check(
-    example.rating === 'SHAKY' && example.flags.join(',') === 'Spoken only,No witness',
-    `R8.2 R8.5 the example reads SHAKY with two flags (${JSON.stringify(example)})`,
+    debrief.cards === 8 && debrief.seen === 8 && debrief.teasers === 2 && debrief.links.some((l) => l.startsWith('https://reportfraud.ftc.gov _blank')) && debrief.links.some((l) => l.startsWith('https://www.ic3.gov _blank')),
+    `R6.1 debrief: 8 red flags seen, FTC and FBI links in a new tab, two teasers (${JSON.stringify(debrief)})`,
   );
-  await shot('09-your-ledger-example');
-  await click('css=.btn:has-text("Clear")');
-  await page.fill('#yl-who', 'Sam Lee');
-  await page.fill('#yl-what', 'A raise, probably');
-  await page.fill('#yl-when', 'soon');
-  await page.fill('#yl-condition', 'if things go well');
-  await click("loc=role:checkbox[name*='sign something']", 'They want a signature');
-  const hollow = await page.evaluate(() => ({
-    rating: document.querySelector('.rating')?.textContent,
-    email: document.querySelector('#yl-email')?.value ?? '',
-  }));
-  check(hollow.rating === 'HOLLOW', `R8.2 a vague spoken promise that wants a signature reads HOLLOW (${hollow.rating})`);
-  check(
-    hollow.email.includes('Hi Sam Lee,') && hollow.email.includes('Before I sign anything'),
-    'R8.3 the email greets the person and asks for the document before signing',
-  );
-  check(!(await page.evaluate(() => JSON.stringify({ ...localStorage }))).includes('A raise, probably'), 'R8.4 Your Ledger input is not stored');
-  await click('css=.btn:has-text("Copy email")', 'Copy the email');
-  await shot('10-your-ledger-hollow');
-  await click('css=.btn:has-text("Back")');
-  await page.waitForSelector('css=.ending');
+  await shot('08-debrief');
 
-  // ---------------------------------------------------------------- night 2: full effects, panic, KEPT
-  await click('css=.btn:has-text("Begin night #2")', 'Begin night two');
-  await page.waitForSelector('css=.desktop');
-  await read('Mail', 'retention pools', 'Sales retention pool');
-  await wrongPins(['Ship Atlas by Sept 30', 'HR already signed off', 'Senior title in Q4', 'Stay through the crunch']);
-  await read('Mail', 'Hiring update');
-  await read('Chat', 'Dana Okafor');
-  check((await bodyText()).includes('you freed us once. he started over.'), 'R7.2 on night 2 the AI copy remembers the last ending');
-  await wrongPins(['already in the budget']);
-  await read('Mail', 'Tonight. 12:00');
-  await page.waitForFunction(() => document.documentElement.dataset.dread === 'dread', undefined, { timeout: 5000 }).catch(() => {});
-  check((await rootData()).dread === 'dread', 'R4.5 five wrong pins reach the dread band');
-  check(
-    (await animationOf('.desktop')) === 'flicker' && (await animationOf('.window')) === 'jitter',
-    'full effects: the desktop flickers and the window jitters',
-  );
-  check(
-    await page.evaluate(
-      () =>
-        document.querySelector('.reflection-glare .reflection-glow') !== null &&
-        document.querySelector('.reflection-figure') === null,
-    ),
-    'dread: the window glows in the screen, nobody in the reflection yet',
-  );
-  const meter = await page.evaluate(() => ({
-    name: document.querySelector('.dread-label')?.textContent,
-    band: document.querySelector('.dread-band')?.textContent,
-  }));
-  check(meter.band !== meter.name, `dread: the band label is not the meter's own name (${JSON.stringify(meter)})`);
-  await shot('11-band-dread');
-  await wrongPins(["Dana's old role", 'Next year']);
-  await openApp('Files');
-  await click('css=.doc-item:has-text("promise_exe.log")');
-  await page.fill('#lock-input', 'team');
-  await click('css=.lock .btn', 'Wrong password');
-  await click('css=.doc-item:has-text("Performance_Review_0413")');
-  const panic = await page.evaluate(() => ({
-    band: document.documentElement.dataset.dread,
-    decay: document.querySelectorAll('.decay').length,
-  }));
-  check(panic.band === 'panic' && panic.decay > 0, `R4.5 the panic band decays text (${JSON.stringify(panic)})`);
-  check(
-    (await page.evaluate(() => document.querySelector('.reflection--panic mask .reflection-figure path') !== null)) &&
-      (await animationOf('.reflection--panic .reflection-glare')) === 'reflect-surge',
-    'panic: someone stands in the reflection, and it surges now and then',
-  );
-  check(await imageLoads('.reflection--panic .reflection-face image'), 'panic: his pale mask shows in the reflection');
-  await shot('12-band-panic');
-  await openApp('Ledger');
-  const waitingPin = await contrastOf('.pin-bar .btn');
-  await click('css=.topbar-actions .btn:has-text("Room 13B")', 'Arm the room button');
-  await page.waitForTimeout(400); // let the button's color transition finish
-  const armedRoom = await contrastOf('.topbar-actions .btn.danger');
-  await page.evaluate(() => document.activeElement?.blur());
-  check(
-    waitingPin >= 4.5 && armedRoom >= 4.5,
-    `panic: the waiting Pin button and the room confirm stay readable (contrast ${waitingPin} and ${armedRoom}, need 4.5)`,
-  );
-  await wrongPins(['just paperwork']);
-  await page.waitForSelector('css=.meeting');
-  check((await bodyText()).includes("You don't remember walking here"), 'R4.4 dread 100 forces the meeting');
-  check(
-    await page.evaluate(() => new DOMMatrix(getComputedStyle(document.querySelector('.crane-pose')).transform).a > 1.05),
-    'panic: in the meeting he sits closer',
-  );
-  await shot('13-meeting-panic');
-  await staySilent(5);
-  const locked = await page.evaluate(() => [...document.querySelectorAll('.choice')].filter((b) => b.disabled).length);
-  check(
-    locked === 2 && (await bodyText()).includes('both cards from The Agreement'),
-    'R6.2 locked choices stay visible but disabled, and say what they need',
-  );
-  await click('css=.choice:has-text("Sign it")', 'Sign');
-  await page.waitForSelector('css=.ending');
-  await page.waitForTimeout(4500);
-  check((await bodyText()).includes('KEPT'), 'ending KEPT');
-  await shot('14-ending-kept');
+  // ---------------------------------------------------------------- run 2: hang up, hints timed while he is away
+  await click('css=.debrief-actions .btn.primary', 'Play again');
+  await toDesk();
+  await answer('hint', 800); // d1: far
+  await answer('hint', 800); // d2: far until 7 s
+  await live();
+  await answer('hint', 5200); // d3: far from 4 s to 9 s
+  await live();
+  await page.waitForTimeout(8800); // d4: far from 8 s
+  await click('css=.opt.hint:not([disabled])', 'Make the face-swap slip');
+  const glitch = await page.waitForSelector('css=.face-glitch', { timeout: 3000 }).then(() => true).catch(() => false);
+  check(glitch, 'd4 hint: the face-swap slips and the Noh mask flickers');
+  if (glitch) await shot('09-face-swap-slips');
+  await answered();
+  await answer('follow'); // d5
+  await answer('follow'); // d6: he refuses the transfer
+  const hangup = await ending();
+  check(hangup === 'Hang Up', `R5.1 hints that land while he is away end in Hang Up (${hangup})`);
+  check((await bodyText()).includes('He kept every dollar'), 'R5.4 nothing lost: Hang Up uses its full lines');
+  await shot('10-ending-hangup');
+  await click('css=.ending-card .btn.primary', 'What really happens');
+  await page.waitForSelector('css=.debrief');
+  check((await page.evaluate(() => document.querySelectorAll('.flag-card--seen').length)) === 6, 'R6.1 a run that stops at day 6 has seen 6 red flags');
 
-  // ---------------------------------------------------------------- night 3: reduced effects, EXIT INTERVIEW
-  await click('css=.btn:has-text("Title screen")');
-  await page.waitForSelector('css=.title-logo');
-  check(
-    await page.evaluate(() => [...document.querySelectorAll('.title-actions .btn')].some((b) => b.textContent.includes('Your Ledger'))),
-    'R8.1 the title offers Your Ledger after an ending',
-  );
-  await click("loc=role:checkbox[name*='Reduce effects']", 'Reduce effects');
-  await click('css=.btn:has-text("Begin night #3")', 'Begin night three');
-  await page.waitForSelector('css=.desktop');
-  await read('Mail', 'retention pools', 'Sales retention pool');
-  await wrongPins(['Ship Atlas by Sept 30', 'HR already signed off', 'Senior title in Q4', 'Stay through the crunch', 'already in the budget']);
-  // The theme updates after the render; wait for it instead of reading too early.
-  await page.waitForFunction(() => document.documentElement.dataset.dread === 'dread', undefined, { timeout: 5000 }).catch(() => {});
-  const reduced = { root: await rootData(), desktop: await animationOf('.desktop'), window: await animationOf('.window') };
-  check(
-    reduced.root.effects === 'reduced' && reduced.root.dread === 'dread' && reduced.desktop === 'none' && reduced.window === 'none',
-    `R1.3 reduce effects: no flicker or shake at the dread band (${JSON.stringify(reduced)})`,
-  );
-  await goToRoom();
-  await staySilent(5);
-  await click('css=.choice:has-text("Walk out")', 'Walk out');
-  await page.waitForSelector('css=.ending');
-  check(
-    (await page.evaluate(() => getComputedStyle(document.querySelector('.ending-lines p')).opacity)) === '1',
-    'reduce effects: ending text shows at once',
-  );
-  check((await bodyText()).includes('EXIT INTERVIEW'), 'ending EXIT INTERVIEW');
-  check((await page.evaluate(() => document.querySelectorAll('.gallery-item.is-found').length)) === 3, 'gallery shows 3 of 4 endings');
-  await shot('15-ending-exit-reduced');
+  // ---------------------------------------------------------------- run 3: caught, with reduced effects
+  await click('css=.debrief-actions .btn.ghost', 'Back to the title');
+  await page.waitForSelector('css=.title-screen');
+  await click("loc=role:checkbox[name='Reduce effects']", 'Reduce effects');
+  await page.waitForFunction(() => document.documentElement.dataset.effects === 'reduced', undefined, { timeout: 3000 }).catch(() => {});
+  check((await rootData()).effects === 'reduced', 'R4.2 the Reduce effects toggle works');
+  await click('css=.chapter--open', 'Play Chapter 1');
+  await toDesk();
+  await answer('warn', 300); // d1
+  await answer('warn', 300); // d2
+  await answer('warn', 300); // d3
+  await live();
+  const reducedCut = await page.evaluate(() => document.querySelector('.cctv') !== null);
+  check(!reducedCut, 'R4.2 no CCTV cut-in with reduced effects');
+  const mood = (await rootData()).dread;
+  check(mood === 'dread' || mood === 'panic', `R4.3 the room darkens as suspicion rises (${mood})`);
+  check((await contrastOf('.opt.follow')) >= 4.5, 'R10.3 choice text keeps 4.5:1 under a dark mood');
+  await shot('11-desk-dread');
+  await answer('warn', 300); // d4: behind you
+  const caught = await ending();
+  check(caught === 'Building C', `R5.2 warnings while he stands behind you end in Building C (${caught})`);
+  await shot('12-ending-caught');
+  await click('css=.ending-card .btn.primary', 'What really happens');
+  await page.waitForSelector('css=.debrief');
+  await click('css=.debrief-actions .btn.ghost', 'Back to the title');
+  await page.waitForSelector('css=.title-screen');
+  await click("loc=role:checkbox[name='Reduce effects']", 'Effects back on');
 
-  // R11: the same game in Chinese, picked from the address bar.
+  // ---------------------------------------------------------------- the checker (R7)
+  await click('css=.checker-link', 'Check a message');
+  await page.waitForSelector('css=.checker');
+  await click('css=.checker-actions .btn:not(.primary):not(.ghost) >> nth=0', 'Try an example');
+  await page.waitForSelector('css=.checker-result', { timeout: 5000 });
+  const checked = await page.evaluate(() => ({
+    risk: document.querySelector('.risk')?.className ?? '',
+    signals: document.querySelectorAll('.signals > *').length,
+    marks: document.querySelectorAll('.checked-text mark').length,
+  }));
+  check(checked.signals > 0 && /risk--(medium|high)/.test(checked.risk) && checked.marks > 0, `R7.1 an example shows its signals, the matched words and a risk (${JSON.stringify(checked)})`);
+  await shot('13-checker');
+  const stored = await page.evaluate(() => JSON.stringify({ ...localStorage }));
+  const sample = await page.evaluate(() => document.querySelector('#checker-text')?.value ?? '');
+  check(sample.length > 0 && !stored.includes(sample.slice(0, 24)), 'R7.2 the pasted text is not stored');
+  await click('css=.checker .back', 'Back');
+  await page.waitForSelector('css=.title-screen');
+
+  // ---------------------------------------------------------------- Chinese (R9)
   await page.goto(`${base}?lang=zh`, { timeout: 30000 });
   await page.waitForSelector('css=.title-screen');
-  const zhTitle = await page.evaluate(() => ({
-    lang: document.documentElement.lang,
-    pressed: document.querySelector('.title-screen [aria-pressed="true"]')?.textContent ?? '',
-    begin: document.querySelector('.title-actions .btn.primary')?.textContent ?? '',
-    text: document.body.innerText,
-  }));
-  check(
-    zhTitle.lang === 'zh-CN' && zhTitle.pressed === '中文' && zhTitle.begin.startsWith('开始'),
-    `R11.2 ?lang=zh opens the title screen in Chinese (${zhTitle.lang}, ${zhTitle.pressed}, ${zhTitle.begin})`,
-  );
+  const zhTitle = await page.evaluate(() => ({ lang: document.documentElement.lang, text: document.body.innerText }));
   const titleLeft = englishLeft(zhTitle.text);
-  check(titleLeft.length === 0, `R11.4 no English is left on the Chinese title screen (${titleLeft.join(', ')})`);
-  await shot('16-zh-title');
-  await click('css=.btn:has-text("你的账本")', 'Open Your Ledger in Chinese');
-  await page.waitForSelector('css=.your-ledger');
-  await click('css=.btn:has-text("试试 Crane 的承诺")', 'Load the Chinese example');
-  const zhLedger = await page.evaluate(() => ({
-    rating: document.querySelector('.rating')?.textContent ?? '',
-    email: [...document.querySelectorAll('.your-ledger textarea')].map((t) => t.value).join('\n'),
-    text: document.body.innerText,
-  }));
-  const ledgerLeft = englishLeft(`${zhLedger.text}\n${zhLedger.email}`);
-  check(
-    zhLedger.rating === '存疑' && zhLedger.email.includes('确认') && ledgerLeft.length === 0,
-    `R11.5 Your Ledger reads the example and drafts the email in Chinese (${zhLedger.rating}; ${ledgerLeft.join(', ')})`,
-  );
-  await shot('19-zh-your-ledger');
-  await click('css=.btn:has-text("返回")');
-  await page.waitForSelector('css=.title-screen');
-  await click('css=.title-actions .btn.primary', 'Begin the shift in Chinese');
-  await read('邮件', 'Atlas 1.0 已上线');
+  check(zhTitle.lang === 'zh-CN' && zhTitle.text.includes('第一章') && titleLeft.length === 0, `R9.1 ?lang=zh opens a Chinese title (${zhTitle.lang}; ${titleLeft.join(', ')})`);
+  await shot('14-zh-title');
+  await click('css=.chapter--open', 'Play Chapter 1 in Chinese');
+  await toDesk();
+  await live();
   const zhDesk = await bodyText();
-  check(zhDesk.includes('上线日期：9月27日') && /\b23:\d\d\b/.test(zhDesk), 'R11.3 the desktop, its mail and its clock are Chinese');
   const deskLeft = englishLeft(zhDesk);
-  check(deskLeft.length === 0, `R11.4 no English is left on the Chinese desktop (${deskLeft.join(', ')})`);
-  await shot('17-zh-desktop');
-  await click('css=.topbar-actions .btn:has-text("13B")');
-  await click('css=.topbar-actions .btn:has-text("再点一次")', 'Go to the meeting');
-  await page.waitForSelector('css=.meeting');
-  const zhMeet = await page.evaluate(() => ({
-    text: document.body.innerText,
-    label: document.querySelector('.scene')?.getAttribute('aria-label') ?? '',
-  }));
-  const meetLeft = englishLeft(zhMeet.text);
-  check(zhMeet.label.includes('能面') && meetLeft.length === 0, `R11.4 the meeting is Chinese (${meetLeft.join(', ')})`);
-  await shot('18-zh-meeting');
+  check(zhDesk.includes('照着发') && zhDesk.includes('偷偷提醒') && zhDesk.includes('明着警告') && deskLeft.length === 0, `R9.1 the desk is Chinese (${deskLeft.join(', ')})`);
+  const zhLayout = await deskLayout();
+  check(zhLayout.effects && zhLayout.brand && zhLayout.topFits, `R9.1 the Chinese desk keeps the same layout (${JSON.stringify(zhLayout)})`);
+  await shot('15-zh-desk');
+  overflows.length = 0;
+  for (let i = 0; i < 8; i++) await answer('follow'); // d1-d8 in Chinese
+  const zhHarvest = await ending();
+  check(zhHarvest === '收网' && (await bodyText()).includes('$223,900'), `R9.1 the Chinese chapter plays to the same Harvest ($223,900) (${zhHarvest})`);
+  check(overflows.length === 0, `R9.1 on every Chinese day the choices and red flags fit (${overflows.join(' | ')})`);
 
   const foreign = await page.evaluate(
     (origin) => performance.getEntriesByType('resource').map((e) => e.name).filter((name) => !name.startsWith(origin)),
     base,
   );
-  check(foreign.length === 0, `R9.1 G08 no request leaves the local server (${JSON.stringify(foreign)})`);
+  check(foreign.length === 0, `R10.1 no request leaves the local server (${JSON.stringify(foreign)})`);
 
   await collect();
   const errors = cdpEvents
@@ -478,7 +391,7 @@ try {
   const audio = cdpEvents.filter((e) => e.method?.startsWith('WebAudio.'));
   const running = audio.some((e) => e.method === 'WebAudio.contextChanged' && e.params?.context?.contextState === 'running');
   const nodes = audio.filter((e) => e.method === 'WebAudio.audioNodeCreated').length;
-  check(running && nodes > 0, `R10.4 the audio engine starts after the first click (running: ${running}, nodes: ${nodes})`);
+  check(running && nodes > 0, `R8.2 the audio engine starts after the first click (running: ${running}, nodes: ${nodes})`);
 } catch (error) {
   failures.push(`crashed: ${error.message}`);
   log.push(`FAIL crashed: ${error.message}`);

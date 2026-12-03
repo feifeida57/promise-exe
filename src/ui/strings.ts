@@ -45,7 +45,7 @@ export const en = {
   sitDown: 'Sit down at desk 41',
 
   // Workstation
-  system: 'Silver Lotus Work System',
+  system: 'Silver Lotus',
   seat: 'No. 41 · as Ava',
   faceSwap: 'Face swap',
   quota: 'Quota',

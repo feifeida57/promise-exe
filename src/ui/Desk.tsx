@@ -249,6 +249,8 @@ function Workstation({ state, step, shown, ms, watch, live, waiting, onAnswer }:
   const left = Math.max(0, RULES.answerMs - ms);
   const seconds = Math.ceil(left / 1000);
   const visible = state.log.filter((entry) => entry.step <= shown);
+  // The footer names only the newest red flag; older ones shrink to their number, so all eight fit.
+  const newest = state.flags[state.flags.length - 1];
   return (
     <div class="ws">
       <header class="ws-top">
@@ -279,7 +281,7 @@ function Workstation({ state, step, shown, ms, watch, live, waiting, onAnswer }:
               <Meter label={t.doubt} value={state.doubt} tone="blue" />
             </span>
           </div>
-          <ChatLog entries={visible} />
+          <ChatLog entries={visible} waiting={waiting} />
           {waiting && <p class="wait">{t.waiting}</p>}
         </section>
         <section class="script">
@@ -321,41 +323,48 @@ function Workstation({ state, step, shown, ms, watch, live, waiting, onAnswer }:
                 <kbd>{i + 1}</kbd> {t.kind[choice.kind]}
               </span>
               <span class="t">{choice.text}</span>
-              <span class="fx">
+              <span class="opt-fx">
                 {t.kindEffect[choice.kind]} · {t.suspicionShort} {signed(suspicionChange(choice.suspicion, watch))} ·{' '}
                 {t.doubtShort} {signed(choice.doubt)}
               </span>
             </button>
           ))}
-          <p class="goal">{chapter.goals.you}</p>
         </section>
       </div>
       <footer class="flags" aria-label={t.flags}>
         <span>{t.flagCount(state.flags.length, chapter.flags.length)}</span>
-        {chapter.flags.map((flag) =>
-          state.flags.includes(flag.id) ? (
-            <span key={flag.id} class="flag" title={flag.tip}>
-              {flag.title}
-            </span>
-          ) : (
+        {chapter.flags.map((flag, i) =>
+          !state.flags.includes(flag.id) ? (
             <span key={flag.id} class="flag locked" aria-label={t.lockedFlag}>
               ?
             </span>
+          ) : flag.id === newest ? (
+            <span key={flag.id} class="flag flag--new" title={flag.tip}>
+              {flag.title}
+            </span>
+          ) : (
+            <span key={flag.id} class="flag flag--seen" title={`${flag.title}: ${flag.tip}`} aria-label={flag.title}>
+              {i + 1}
+            </span>
           ),
         )}
+        <span class="flags-goal">{chapter.goals.you}</span>
       </footer>
     </div>
   );
 }
 
-/** The chat and the room, newest at the bottom. New lines are read out (aria-live). */
-function ChatLog({ entries }: { entries: readonly LogEntry[] }) {
+/**
+ * The chat and the room, newest at the bottom. New lines are read out (aria-live).
+ * The "waiting" line below the log shrinks it, so the log scrolls down again when it appears.
+ */
+function ChatLog({ entries, waiting }: { entries: readonly LogEntry[]; waiting: boolean }) {
   const { chapter, t } = useLocale();
   const box = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const el = box.current;
     if (el) el.scrollTop = el.scrollHeight;
-  }, [entries.length]);
+  }, [entries.length, waiting]);
   return (
     <div class="msgs" ref={box} role="log" aria-live="polite" aria-label={t.chatLog}>
       {entries.map((entry, i) => {
