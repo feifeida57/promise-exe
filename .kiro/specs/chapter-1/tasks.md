@@ -6,7 +6,7 @@ Tick a task only after its tests pass. Requirement ids in brackets.
 - [x] 2. Properties C1-C8 [R3, R5]
 - [x] 3. Chapter 1 text in US English, content checks [R2, R3, R5, R6]
 - [x] 4. Chapter 1 in Chinese with the English skeleton [R9]
-- [ ] 5. Check a message: en and zh rules, properties [R7]
+- [x] 5. Check a message: en and zh rules, properties [R7] (37 tests: 27 examples incl. 18 ordinary messages that must stay low, K1-K4)
 - [ ] 6. UI: title, prologue, desk with live workstation, supervisor (shadow, reflection, footsteps), CCTV cut-ins, day cards, endings, debrief, checker screen; keys 1-3; reduced effects [R1-R7, R10]
 - [ ] 7. Sound cues for the chapter [R8]
 - [ ] 8. Photos from the entrant in place of the placeholders; `ASSETS.md`, `docs/art-prompts.md`

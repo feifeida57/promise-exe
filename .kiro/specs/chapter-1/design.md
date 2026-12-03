@@ -13,7 +13,7 @@ UI (Preact) --dispatch(action)--> step(chapter, state, action) --> { state, even
 - `src/chapter/step.ts`: `createChapterRun()` and `step()`. Actions: `begin`, `answer { choice, elapsedMs }`, `timeout`. The UI owns the clock and passes the elapsed time; the engine looks the supervisor's position up in the step's patrol table.
 - `src/chapter/select.ts`: `watchAt(step, ms)`, `nextMove(step, ms)`, `band(suspicion)`, `suspicionChange(raw, watch)`.
 - `src/content/ch1.ts` and `ch1.zh.ts`: the chapter in each language.
-- `src/checker/check.ts`: `checkMessage(text, lang): CheckResult`.
+- `src/checker/check.ts`: `checkMessage(text, lang): CheckResult`. Rules and texts in `src/checker/rules.ts`; English and Chinese rules both run on every message, the language only picks the words. Risk: no signal is low; a score of 4 or more, or any weight-3 signal (pay to withdraw, pay to work, a "safe account", gift cards, crypto ATMs, a gold courier), is high; anything else is medium. Properties K1-K4 in `tests/checker.property.test.ts`.
 
 ## Order of one answer
 
