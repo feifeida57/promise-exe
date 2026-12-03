@@ -47,9 +47,9 @@ Every follow is suspicion −5, doubt −3; every hint suspicion +12; every warn
 - **C3 Caught is final**: once the ending is set, every further action is rejected and the state does not change.
 - **C4 Following calms**: an answered follow never raises suspicion or doubt.
 - **C5 Closer costs more**: for the same step and a hint or warn, the suspicion added behind ≥ near ≥ far.
-- **C6 Flags once**: a step's flag is unlocked exactly once, in step order; a run that ends at step k has exactly k flags.
+- **C6 Flags once**: a step's flag is unlocked exactly once, in step order; while playing, the number of flags equals the step index; when a run ends during step i (0-based), it has i + 1 flags.
 - **C7 Money only flows below the stop line**: every transfer happens with doubt < 60; `taken` is the sum of the transfers that happened.
-- **C8 Timeout is a follow plus a fee**: a timeout gives the same state as a follow answered at the clock's end, plus 8 suspicion, one more timeout and the timeout line.
+- **C8 Timeout is a follow plus a fee**: a timeout gives the result of a follow answered at the clock's end, except that the 8-point fee is added before clamping (so from 0 suspicion a timeout gives 3, not 8), the fee alone can get you caught, `timeouts` grows by one and the timeout line comes first.
 
 ## Content checks (`tests/ch1.content.test.ts`, `tests/ch1.zh.test.ts`)
 
