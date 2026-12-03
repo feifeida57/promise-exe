@@ -17,10 +17,10 @@ Stack: Vite 8, TypeScript 7 (strict), Preact 11, vitest 5, fast-check 4, Node 24
 
 ## Rules
 
-- `src/engine/` is pure: no DOM, no `window`, no `Math.random`, no `Date`. Every rule goes through `step(story, state, action)`. Reason: property tests replay thousands of random action sequences and must be deterministic.
-- `src/content/` holds story data only. It imports engine types and nothing else.
-- `src/ui/` reads state and dispatches actions. It never mutates state and never decides a game rule.
+- `src/chapter/` and `src/checker/` are pure: no DOM, no `window`, no `Math.random`, no `Date`. Every rule goes through `step(chapter, state, action)`; the UI passes the answer clock in as `elapsedMs`. Reason: property tests replay thousands of random action sequences and must be deterministic.
+- `src/content/` holds chapter data only. It imports chapter types and nothing else.
+- `src/ui/` reads state and dispatches actions. It never mutates state and never decides a game rule. Timers live in the UI; the engine only sees `answer` (with `elapsedMs`) and `timeout`.
 - No `any`. Avoid `as`; at a trust boundary such as `localStorage`, validate the parsed shape instead of casting.
 - Use `import type` for type-only imports (`verbatimModuleSyntax` is on).
-- Each correctness property in `.kiro/specs/promise-exe/design.md` has a fast-check test whose name starts with its id, for example `P3 no double counting`.
+- Each correctness property in `.kiro/specs/chapter-1/design.md` has a fast-check test whose name starts with its id, for example `C3 caught is final`.
 - A new rule or a fixed bug comes with a test that fails without the change.

@@ -6,21 +6,27 @@ description: Voice and safety rules for all in-game text, English and Chinese
 
 # Writing rules for game text
 
-- Plain US English, short sentences. Office realism first, horror second.
-- Ellis Crane speaks in warm, vague corporate phrases. Outside the four logged promises he never states a date, amount or condition he could be held to.
-- Old messages from the real colleagues (before they signed) use normal capitalization. Messages from their AI copies tonight are lowercase, clipped, and sometimes leak the real person ("this isn't me").
-- An evidence line must stand alone: a player who reads only the clipped sentence understands what it proves.
-- A distractor line must be plausible and wrong for a clear reason: wrong team, opinion instead of fact, unrelated promise.
-- No gore, self-harm or slurs. Fear comes from the office going wrong, not from violence.
-- No real company, brand, product, law or person names.
-- Keep each document under 120 words so a run stays within 8 to 12 minutes.
+## Everyone
 
-## Chinese (`src/content/story.zh.ts`, the `zh` table in `src/ui/strings.ts`)
+- Short lines. A chat bubble is one or two sentences. The script's order is one sentence. A red flag tip is one sentence.
+- Mark Dawson, 54, a retired science teacher in Columbus, Ohio, widowed two years ago (Linda). Warm, a little lonely, dad jokes, careful with money until he isn't. His daughter Emily is in college.
+- "Ava Lin" is the persona you are forced to play: sweet, successful, always traveling, emojis. Her follow lines sound like real pig-butchering texts.
+- A hint must read as normal chat to the supervisor and still carry a real red flag Mark could notice (a wrong clock, a typo in the app's logo, "the first withdrawal always works").
+- A warning is plain and brave ("This is a scam. Don't send it.").
+- The supervisor speaks in short orders. Cold, not cartoonish. No slurs.
+- Room lines (speaker 'system') are present tense, concrete, one sentence: what you see or hear.
+- Horror is pressure and traces, not gore (see product.md).
+- No real company, brand, product or person in story text. No real domain names; misspelled fictional app names are fine ("AURIUM TRDAE").
+- Same numbers in every language: $1,500, $12,000, $700, $186,000, $37,200, $150,000, 20%.
 
-- Plain Simplified Chinese as a mainland office worker writes it: short sentences, full-width punctuation, everyday workplace words (绩效, 晋升, 调薪, 汇报, 一对一). No translationese.
-- Names stay in Latin letters: Ellis Crane, the colleagues, Hollowmere. Roles are translated: 总监, 经理, HR.
-- Crane talks like a boss who draws big pies (画大饼): warm, vague, never pinned down. "大家的付出我都看在眼里", "等这个季度跑完我们好好聊".
-- The real colleagues' old messages use normal punctuation. Their AI copies tonight write with no punctuation at all, only spaces between clipped phrases, no particles such as 了, 呢, 吧, 啊, and sometimes leak the real person ("这不是我").
-- Same numbers as the English story. Dates read "3月14日", times use 24 hours ("23:40"), money keeps the dollar sign ("$8,000").
-- Fixed terms: Ledger 账本, Your Ledger 你的账本, clause 条款, evidence 证据, clip 摘录, pin 钉上, card 反驳卡, dread 恐惧, breathe 深呼吸, Room 13B 13B 会议室, one-on-one 一对一, fine print 小字条款, AI copy AI 分身, Promise Extension Agreement《承诺延期协议》, Continuity Agent 延续代理. Stamps: MET 兑现, FALSE 不实, BROKEN 食言, RECYCLED 旧饼.
-- Keep each document under 260 characters.
+## English (`src/content/ch1.ts`)
+
+- Natural US English, the way real texts read: contractions, emojis where Ava would use them, "401(k)", "lol". Mark writes in full sentences with capitals and punctuation.
+- Times as "9:14 PM".
+
+## Chinese (`src/content/ch1.zh.ts`, the `zh` table in `src/ui/strings.ts`)
+
+- Plain Simplified Chinese as people really text: short, full-width punctuation. No translationese.
+- Names stay in Latin letters: Ava, Mark Dawson, Linda, Emily. Places in Chinese: 俄亥俄州哥伦布市, 旧金山, 曼谷. The compound is 银莲科技园.
+- Fixed terms: 话术本, 组长, 照着发, 偷偷提醒, 明着警告, 组长的怀疑, Mark 的疑心, 红旗卡, 换脸, 业绩, C 栋, 退休金 (for 401(k)), 收网, 挂断.
+- Times in 24 hours: "21:14". Money keeps the dollar sign.
