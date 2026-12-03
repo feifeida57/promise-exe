@@ -1,87 +1,56 @@
-import { dreadBand, type DreadBand } from '../engine/select';
-import type { Ending, GameEvent, Phase, Story, Voice } from '../engine/types';
+import { band, nextMove, watchAt, type DreadBand } from '../chapter/select';
+import type { ChapterEvent, EndingId, Phase, Step, Watch } from '../chapter/types';
 
-/** Every sound the game can make. All are synthesized in synth.ts (R10.1). */
+/** Every sound the game can make. All are synthesized in synth.ts (R8.1). */
 export type Cue =
-  | 'open'
-  | 'clip'
-  | 'unlock'
-  | 'denied'
-  | 'stamp'
-  | 'wrong'
-  | 'breathe'
   | 'message'
-  | 'ghost'
-  | 'boss'
-  | 'system'
-  | 'meeting'
-  | 'panic'
-  | 'counter'
-  | 'wrongCard'
-  | 'silence'
-  | 'offer'
-  | 'endBad'
-  | 'endNeutral'
-  | 'endGood'
-  | 'endTrue';
+  | 'send'
+  | 'flag'
+  | 'transfer'
+  | 'refused'
+  | 'watched'
+  | 'timedOut'
+  | 'tick'
+  | 'static'
+  | 'endHarvest'
+  | 'endHangup'
+  | 'endCaught';
 
-const VOICE_CUE: Readonly<Record<Voice, Cue>> = {
-  boss: 'boss',
-  copy: 'ghost',
-  system: 'system',
-  person: 'message',
-  you: 'message',
+const END_CUE: Readonly<Record<EndingId, Cue>> = {
+  harvest: 'endHarvest',
+  hangup: 'endHangup',
+  caught: 'endCaught',
 };
 
-const TONE_CUE: Readonly<Record<Ending['tone'], Cue>> = {
-  bad: 'endBad',
-  neutral: 'endNeutral',
-  good: 'endGood',
-  true: 'endTrue',
-};
-
-/** R10.2: the cue for one engine event, or null when the player should hear nothing. */
-export function cueFor(story: Story, event: GameEvent): Cue | null {
+/** The cue for one engine event, or null when the player should hear nothing. */
+export function cueFor(event: ChapterEvent): Cue | null {
   switch (event.type) {
-    case 'opened':
-      return 'open';
-    case 'clipped':
-      return 'clip';
-    case 'unlocked':
-      return 'unlock';
-    case 'wrongPassword':
-      return 'denied';
-    case 'stamped':
-      return 'stamp';
-    case 'wrongPin':
-      return 'wrong';
+    case 'began':
     case 'rejected':
       return null;
-    case 'breathed':
-      return 'breathe';
-    case 'story':
-      return VOICE_CUE[event.item.voice];
-    case 'meetingStarted':
-      return event.reason === 'dread' ? 'panic' : 'meeting';
-    case 'countered':
-      return 'counter';
-    case 'wrongCard':
-      return 'wrongCard';
-    case 'silence':
-      return 'silence';
-    case 'finalOffer':
-      return 'offer';
-    case 'ended': {
-      const ending = story.endings.find((e) => e.id === event.ending);
-      return ending ? TONE_CUE[ending.tone] : null;
-    }
+    case 'stepStarted':
+      return 'message';
+    case 'sent':
+      return 'send';
+    case 'timedOut':
+      return 'timedOut';
+    case 'watched':
+      return 'watched';
+    case 'flag':
+      return 'flag';
+    case 'transfer':
+      return 'transfer';
+    case 'refused':
+      return 'refused';
+    case 'ended':
+      return END_CUE[event.ending];
   }
 }
 
-export function cuesFor(story: Story, events: readonly GameEvent[]): Cue[] {
+export function cuesFor(events: readonly ChapterEvent[]): Cue[] {
   const out: Cue[] = [];
   for (const event of events) {
-    const cue = cueFor(story, event);
+    const cue = cueFor(event);
     if (cue) out.push(cue);
   }
   return out;
@@ -90,9 +59,9 @@ export function cuesFor(story: Story, events: readonly GameEvent[]): Cue[] {
 export interface Ambience {
   /** Fluorescent hum loudness, 0 to 1. */
   readonly hum: number;
-  /** Air-vent noise loudness, 0 to 1. */
+  /** Air-vent and forty-keyboards noise, 0 to 1. */
   readonly noise: number;
-  /** Slow detune depth in cents: the hum drifts out of tune as dread rises. */
+  /** Slow detune depth in cents: the hum drifts out of tune as suspicion rises. */
   readonly wobble: number;
   /** Heartbeat period in milliseconds, or null for none. */
   readonly heartbeatMs: number | null;
@@ -103,15 +72,33 @@ export const SILENT: Ambience = { hum: 0, noise: 0, wobble: 0, heartbeatMs: null
 const WOBBLE: Readonly<Record<DreadBand, number>> = { calm: 0, uneasy: 6, dread: 14, panic: 28 };
 const HEARTBEAT: Readonly<Record<DreadBand, number | null>> = { calm: null, uneasy: null, dread: 1050, panic: 720 };
 
-/** R10.3: the office sound for a dread level. */
-export function ambienceFor(dread: number, phase: Phase): Ambience {
-  if (phase === 'ending') return SILENT;
-  const level = Math.min(100, Math.max(0, dread)) / 100;
-  const band = dreadBand(dread);
+/** R8.1: the room ambience tightens as the supervisor's suspicion rises. Silent outside play. */
+export function ambienceFor(suspicion: number, phase: Phase): Ambience {
+  if (phase !== 'play') return SILENT;
+  const level = Math.min(100, Math.max(0, suspicion)) / 100;
+  const mood = band(suspicion);
   return {
     hum: 0.3 + 0.7 * level,
     noise: 0.15 + 0.85 * level,
-    wobble: WOBBLE[band],
-    heartbeatMs: HEARTBEAT[band],
+    wobble: WOBBLE[mood],
+    heartbeatMs: HEARTBEAT[mood],
   };
+}
+
+const CLOSENESS: Readonly<Record<Watch, number>> = { far: 0, near: 1, behind: 2 };
+
+/** Footsteps start this long before he arrives somewhere closer to you. */
+export const FOOTSTEP_LEAD_MS = 2500;
+
+/**
+ * R4.1: how loud his footsteps are at a moment of a step, 0 to 1, or null when he is not coming
+ * closer. They grow louder as he gets near, and louder still when he is heading for your chair.
+ */
+export function footstepLevel(step: Step, elapsedMs: number): number | null {
+  const move = nextMove(step, elapsedMs);
+  if (!move || CLOSENESS[move.to] <= CLOSENESS[watchAt(step, elapsedMs)]) return null;
+  const left = move.at - elapsedMs;
+  if (left > FOOTSTEP_LEAD_MS) return null;
+  const base = move.to === 'behind' ? 0.45 : 0.2;
+  return Math.min(1, base + 0.5 * (1 - left / FOOTSTEP_LEAD_MS));
 }

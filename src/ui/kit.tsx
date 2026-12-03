@@ -1,6 +1,4 @@
 import { useEffect, useState } from 'preact/hooks';
-import { dreadBand } from '../engine/select';
-import type { AppId, Stamp } from '../engine/types';
 import { useLocale } from './i18n';
 
 /** Join a base class with the flags that are on. */
@@ -21,43 +19,24 @@ export function useReducedMotion(): boolean {
   return reduced;
 }
 
-export function StampMark({ stamp }: { stamp: Stamp }) {
-  const { t } = useLocale();
-  return <span class={`stamp stamp--${stamp.toLowerCase()}`}>{t.stamp[stamp]}</span>;
-}
-
-export function DreadMeter({ dread }: { dread: number }) {
-  const { t } = useLocale();
-  const band = dreadBand(dread);
+/** A labelled 0-100 bar: the supervisor's suspicion (red) or Mark's doubt (blue). */
+export function Meter({ label, value, tone }: { label: string; value: number; tone: 'red' | 'blue' }) {
   return (
-    <div
-      class={`dread dread--${band}`}
-      role="meter"
-      aria-label={t.dread}
-      aria-valuemin={0}
-      aria-valuemax={100}
-      aria-valuenow={dread}
-    >
-      <span class="dread-label">{t.dread}</span>
-      <span class="dread-track">
-        <span class="dread-fill" style={{ width: `${dread}%` }} />
-      </span>
-      <span class="dread-band">{t.band[band]}</span>
-    </div>
+    <span class="meter" role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={value}>
+      <span class="meter-label">{label}</span>
+      <i class={`bar bar--${tone}`}>
+        <i style={{ width: `${value}%` }} />
+      </i>
+      <b class={`meter-value meter-value--${tone}`}>{value}%</b>
+    </span>
   );
 }
 
-/** R1.5: mute or unmute at any time during a run. */
+/** Mute or unmute at any time during a run. */
 export function SoundToggle({ on, onToggle }: { on: boolean; onToggle: () => void }) {
   const { t } = useLocale();
   return (
-    <button
-      type="button"
-      class="btn ghost sound-toggle"
-      aria-pressed={on}
-      title={on ? t.muteSound : t.soundOn}
-      onClick={onToggle}
-    >
+    <button type="button" class="btn ghost sound-toggle" aria-pressed={on} title={on ? t.muteSound : t.soundOn} onClick={onToggle}>
       <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
         <path
           d={on ? 'M4 9h4l5-4v14l-5-4H4z M16 9c1.5 1.5 1.5 4.5 0 6 M18.5 6.5c3 3 3 8 0 11' : 'M4 9h4l5-4v14l-5-4H4z M16 9l5 6 M21 9l-5 6'}
@@ -68,20 +47,5 @@ export function SoundToggle({ on, onToggle }: { on: boolean; onToggle: () => voi
   );
 }
 
-export type ViewId = AppId | 'ledger';
-
-const ICON_PATHS: Readonly<Record<ViewId, string>> = {
-  mail: 'M3 6h18v12H3z M3 6l9 7 9-7',
-  chat: 'M4 5h16v10H9l-5 4z',
-  files: 'M4 4h7l2 2h7v13H4z',
-  calendar: 'M4 6h16v14H4z M4 10h16 M8 3v5 M16 3v5',
-  ledger: 'M6 3h10l3 3v15H6z M9 9h7 M9 13h7 M9 17h4',
-};
-
-export function Icon({ id }: { id: ViewId }) {
-  return (
-    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-      <path d={ICON_PATHS[id]} />
-    </svg>
-  );
-}
+/** "+12", "−5", "0". */
+export const signed = (value: number): string => (value > 0 ? `+${value}` : value < 0 ? `−${-value}` : '0');
