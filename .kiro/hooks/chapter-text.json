@@ -1,0 +1,23 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Chapter text checks",
+      "description": "After a chapter file is saved, run the content tests: eight steps, three choices each, the same numbers, patrol times and transfers in English and Chinese.",
+      "trigger": "PostFileSave",
+      "matcher": "src/content/ch1(\\.zh)?\\.ts$",
+      "action": { "type": "command", "command": "NO_COLOR=1 npx vitest run tests/ch1.content.test.ts tests/ch1.zh.test.ts" },
+      "timeout": 60
+    },
+    {
+      "name": "Keep the Chinese chapter in step",
+      "description": "After the English chapter changes, remind the agent that the Chinese chapter must tell the same story under the same rules (R9.1).",
+      "trigger": "PostFileSave",
+      "matcher": "src/content/ch1\\.ts$",
+      "action": {
+        "type": "agent",
+        "prompt": "You changed src/content/ch1.ts. Make the same change in src/content/ch1.zh.ts before you finish: same steps, choices, suspicion and doubt values, patrol times and transfers; only the words differ (R9.1). Write the Chinese as .kiro/steering/writing.md says: plain texting Chinese, full-width punctuation, 24-hour times, names in Latin letters."
+      }
+    }
+  ]
+}
