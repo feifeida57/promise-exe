@@ -1,8 +1,8 @@
 import type { Watch } from '../chapter/types';
 
 /**
- * Where things sit in the chapter's photos, in percent of the image. Measured on the placeholder
- * art (1280×720); when the entrant's photos arrive, measure again and change only these numbers.
+ * Where things sit in the chapter's photos, in percent of the image. Measured on the entrant's
+ * photos after the crops listed in ASSETS.md; if a photo changes, measure again and change only these numbers.
  */
 export interface Rect {
   readonly left: number;
@@ -16,10 +16,10 @@ export const SCENE_WIDTH = 1280;
 export const SCENE_HEIGHT = 720;
 
 /** The monitor's screen in desk.jpg: the live workstation is drawn inside it. */
-export const SCREEN_RECT: Rect = { left: 15.31, top: 7.5, width: 69.38, height: 69.44 };
+export const SCREEN_RECT: Rect = { left: 18.33, top: 7.33, width: 69.39, height: 71.6 };
 
-/** Desk 41 in cctvWalk.jpg and cctvBehind.jpg: the red box goes here. */
-export const CCTV_DESK41: Rect = { left: 50.78, top: 73.47, width: 16.56, height: 20.97 };
+/** You at desk 41 (the nearest desk, lower right) in cctvWalk.jpg and cctvBehind.jpg: the red box goes here. */
+export const CCTV_DESK41: Rect = { left: 72.97, top: 48.35, width: 12.26, height: 45.16 };
 
 /** How dark his shadow lies on your desk (R4.1). */
 export const SHADOW_OPACITY: Readonly<Record<Watch, number>> = { far: 0, near: 0.35, behind: 0.7 };

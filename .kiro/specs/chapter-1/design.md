@@ -69,4 +69,4 @@ Every follow is suspicion −5, doubt −3; every hint suspicion +12; every warn
 
 ## Assets
 
-`src/assets/ch1/`: desk, cctvEmpty, cctvWalk, cctvBehind, ava, mark, proPhone, proVan, proRiver, proPassport (JPEG). Until the entrant's photos arrive these are placeholders rendered from the style mock-ups. `src/assets/noh-mask.png` is the face-swap app's icon and the face that flickers through when the face-swap slips on d4.
+`src/assets/ch1/`: desk, cctvEmpty, cctvWalk, cctvBehind, ava, mark, proPhone, proVan, proRiver, proPassport (JPEG). They are the entrant's photos, cropped and edited as listed in `ASSETS.md`; `src/ui/scene.ts` holds where the monitor's screen and desk 41 sit in them. `src/assets/noh-mask.png` is the face-swap app's icon and the face that flickers through when the face-swap slips on d4.
