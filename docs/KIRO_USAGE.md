@@ -89,7 +89,7 @@ Kiro used web search for every number in the README and the debrief, and preferr
 
 - The fake job's pay changed from $2,800 to $1,500 a month (against $300 at home), after a UN migration agency survivor story put a real offer at $1,200.
 - Reddit was blocked by the browser's administrator policy. Kiro reported it and used other sources instead of working around the block.
-- The entrant generated the ten photos with ChatGPT from Kiro's prompts, and Kiro checked each one before use. It measured the monitor's screen with pixel scans, confirmed with a difference image that the three CCTV frames share one camera, and found two problems: the phone in the first prologue photo showed a recognizable real skyline under a caption about Bangkok, and the passport cover carried a word. It fixed both locally (a masked blur, a texture patch) instead of asking for new images hours before the deadline.
+- The entrant generated the ten photos with ChatGPT from Kiro's prompts, and Kiro checked each one before use. It measured the monitor's screen with pixel scans, confirmed with a difference image that the three CCTV frames share one camera, and found two problems: the phone in the first prologue photo showed a recognizable real skyline under a caption about Bangkok, and the passport cover carried a word. It covered the word with a texture patch. For the phone it blurred the picture as a stopgap and wrote an edit prompt; the entrant's edited image then replaced the blurred one.
 
 ## 8. Memory across a long night
 

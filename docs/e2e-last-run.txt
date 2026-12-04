@@ -1,4 +1,4 @@
-PROMISE.EXE e2e (Ego Lite) 2026-12-04T10:25:32.936Z
+PROMISE.EXE e2e (Ego Lite) 2026-12-04T12:16:35.763Z
 ok   the OS reduced-motion setting turns effects off
 ok   effects are full by default
 ok   R1.1 title: Chapter 1, two locked chapters, the checker, English and 中文 ({"open":1,"locked":2,"checker":true,"langs":["English","中文"]})

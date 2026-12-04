@@ -12,7 +12,7 @@ The entrant generated the chapter's photos with ChatGPT image generation from th
 | 6 | `mark.jpg` | Mark's profile photo | square |
 | 7 to 10 | `proPhone.jpg`, `proVan.jpg`, `proRiver.jpg`, `proPassport.jpg` | Prologue | landscape |
 
-Landscape images are cropped to 16:9. The monitor in image 1 must be big, centered and square to the camera, because the workstation is drawn inside its screen. If ChatGPT refuses a prompt because of blood, use "dark rust-brown smear" for "dried blood smear" and "rust-brown handprint stain" for "bloody handprint". `ASSETS.md` lists how each photo was cropped and the two local edits (images 7 and 10).
+Landscape images are cropped to 16:9. The monitor in image 1 must be big, centered and square to the camera, because the workstation is drawn inside its screen. If ChatGPT refuses a prompt because of blood, use "dark rust-brown smear" for "dried blood smear" and "rust-brown handprint stain" for "bloody handprint". `ASSETS.md` lists how each photo was cropped, the edit of image 7 and the local edit of image 10.
 
 ## 1
 A real, unedited photo taken at night from a worker's chair, sitting close in front of a computer desk in a crowded, windowless scam call-center room inside a guarded compound. A big widescreen monitor faces the camera straight on, dead center and level, filling about two thirds of the image width. Its screen is switched off: flat black, nothing on it. Only a thin strip of ceiling shows above the monitor, with fluorescent tubes, one of them dead. In the bottom quarter, the worn desk: a cheap keyboard, a cracked phone, a cup of instant noodles, and a small dried blood smear near the front edge. On the wall just left of the monitor, a whiteboard ranking chart with rows of messy red and black marker scribbles, the bottom row crossed out, and a dried, smeared bloody handprint dragged down its lower corner. Just right of the monitor, a small barred window with razor wire outside and harsh floodlight glare. To the left, the next desk is empty, its chair pushed back. Cold greenish light, grime, high ISO noise, slightly uneven framing. It must look like a real photo, not a movie still or a render. Landscape. No readable text, letters, numbers or logos anywhere. No people.
@@ -34,6 +34,10 @@ A real smartphone snapshot of a fictional 54-year-old man from Ohio, a retired h
 
 ## 7
 A real night photo, close up: a young adult's hand holds a cheap phone with a cracked corner in a small rented room. The bright screen shows a photo of a modern city skyline and a chat bubble, too blurry to read. Warm lamp light, a peeling wall, a thin mattress on the floor. Shot on a phone, grainy, slightly soft at the edges. Landscape. No readable text, no logos.
+
+The first result showed a recognizable real skyline, so the entrant edited it with this prompt, and the edit is the image in the game:
+
+Edit this image. Change only the picture inside the phone screen: a generic night skyline of a tropical city on a river, with plain modern towers and no famous or recognizable buildings. Keep its size and place on the screen, keep the blurry chat bubble below it, and keep everything else exactly the same. No readable text, no logos.
 
 ## 8
 A real night photo from the back seat of a minivan on a dark jungle road: rain on the windows, two silent young adults with backpacks staring ahead, the driver's eyes in the rear-view mirror. Only the dashboard glow and passing headlights light the scene. Grainy and tense, shot on a phone. Landscape. No text, no logos.
